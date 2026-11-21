@@ -1,290 +1,309 @@
 <template>
-  <div class="min-h-screen bg-slate-50 flex">
-    <!-- Sidebar -->
-    <aside v-if="!activeQuiz" class="w-64 bg-slate-900 text-slate-300 flex flex-col border-r border-slate-800 shrink-0">
+  <div class="h-screen bg-slate-50 flex overflow-hidden">
+    <!-- Fixed & Immovable Sidebar -->
+    <aside v-if="!activeQuiz" class="w-64 h-full bg-slate-900 text-slate-300 flex flex-col border-r border-slate-800 shrink-0 select-none">
       <div class="p-6 border-b border-slate-800 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center text-white font-bold text-lg shadow-md">SD</div>
-        <div>
-          <span class="text-base font-bold text-white block">Student Portal</span>
-          <span class="text-xs text-teal-400 font-medium">PTUT Enrolled</span>
+        <div class="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center text-white font-bold text-lg shadow-md shrink-0">SD</div>
+        <div class="overflow-hidden">
+          <span class="text-base font-bold text-white block truncate">Student Portal</span>
+          <span class="text-xs text-teal-400 font-medium truncate block">PTUT Enrolled</span>
         </div>
       </div>
 
+      <!-- Navigation Links (Scrollable if screen is very short, but sidebar stays anchored) -->
       <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
-        <button @click="currentTab = 'overview'" :class="currentTab === 'overview' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors text-left">
-          <span>📊</span> Overview & Analytics
+        <button
+          @click="currentTab = 'overview'"
+          :class="currentTab === 'overview' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors text-left"
+        >
+          <span>📊</span>
+          <span class="truncate">Overview & Analytics</span>
         </button>
-        <button @click="currentTab = 'assessments'" :class="currentTab === 'assessments' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors text-left">
-          <span>📝</span> Assessments & Quizzes
+
+        <button
+          @click="currentTab = 'assessments'"
+          :class="currentTab === 'assessments' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors text-left"
+        >
+          <span>📝</span>
+          <span class="truncate">Assessments & Quizzes</span>
         </button>
-        <button @click="currentTab = 'status'" :class="currentTab === 'status' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors text-left">
-          <span>📋</span> Attempt Status
+
+        <button
+          @click="currentTab = 'status'"
+          :class="currentTab === 'status' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors text-left"
+        >
+          <span>📋</span>
+          <span class="truncate">Status & Audit Logs</span>
         </button>
-        <button @click="currentTab = 'results'" :class="currentTab === 'results' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors text-left">
-          <span>🎓</span> Result & Grades
+
+        <button
+          @click="currentTab = 'results'"
+          :class="currentTab === 'results' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors text-left"
+        >
+          <span>🎓</span>
+          <span class="truncate">Result & Grades</span>
+        </button>
+
+        <button
+          @click="currentTab = 'notifications'"
+          :class="currentTab === 'notifications' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'"
+          class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm transition-colors text-left"
+        >
+          <div class="flex items-center gap-3 truncate">
+            <span>🔔</span>
+            <span class="truncate">Notifications</span>
+          </div>
+          <span v-if="unreadCount > 0" class="px-2 py-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full">
+            {{ unreadCount }}
+          </span>
+        </button>
+
+        <button
+          @click="currentTab = 'profile'"
+          :class="currentTab === 'profile' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors text-left"
+        >
+          <span>👤</span>
+          <span class="truncate">Profile & Account</span>
         </button>
       </nav>
 
-      <div class="p-4 border-t border-slate-800 space-y-3">
-        <div class="flex items-center gap-3 px-2">
-          <div class="w-9 h-9 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm">ST</div>
+      <!-- Sidebar Footer (Profile Info & Logout) -->
+      <div class="p-4 border-t border-slate-800 space-y-3 shrink-0">
+        <button @click="currentTab = 'profile'" class="w-full flex items-center gap-3 px-2 py-1.5 rounded-xl hover:bg-slate-800/60 transition-colors text-left">
+          <div class="w-9 h-9 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+            ST
+          </div>
           <div class="overflow-hidden">
             <div class="text-sm font-bold text-white truncate">{{ user.name }}</div>
-            <div class="text-xs text-slate-400 truncate">{{ user.email }}</div>
+            <div class="text-xs text-slate-400 truncate">{{ user.rollNo }}</div>
           </div>
-        </div>
-        <router-link to="/login" class="flex items-center justify-center gap-2 w-full py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-semibold rounded-xl text-xs transition-colors">🚪 Sign Out</router-link>
+        </button>
+        <router-link to="/login" class="flex items-center justify-center gap-2 w-full py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-semibold rounded-xl text-xs transition-colors">
+          🚪 Sign Out
+        </router-link>
       </div>
     </aside>
 
-    <!-- Main Content Area -->
-    <main v-if="!activeQuiz" class="flex-1 p-8 overflow-y-auto">
+    <!-- Scrollable Main Content Area (Sidebar remains fixed on the left) -->
+    <main v-if="!activeQuiz" class="flex-1 h-full overflow-y-auto p-8">
+      <!-- Top Header -->
       <header class="flex items-center justify-between bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-8">
         <div>
           <h1 class="text-2xl font-extrabold text-slate-900">{{ tabTitle }}</h1>
-          <p class="text-sm text-slate-500">Punjab Tianjin University of Technology</p>
+          <p class="text-sm text-slate-500">Punjab Tianjin University of Technology • Computer Science Dept.</p>
         </div>
         <div class="flex items-center gap-3">
-          <span class="px-3 py-1 bg-teal-50 text-teal-700 text-xs font-semibold rounded-full border border-teal-200">Enrolled: 4 Courses</span>
+          <button @click="currentTab = 'notifications'" class="relative p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors">
+            <span>🔔</span>
+            <span v-if="unreadCount > 0" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+              {{ unreadCount }}
+            </span>
+          </button>
+          <span class="px-3.5 py-1.5 bg-teal-50 text-teal-700 text-xs font-semibold rounded-full border border-teal-200">
+            Fall 2026 Semester
+          </span>
         </div>
       </header>
 
       <!-- TAB 1: OVERVIEW & ANALYTICS -->
       <div v-if="currentTab === 'overview'" class="space-y-8">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <!-- Recent Performance Bar & Line Graph -->
-          <div class="md:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Two Visual Graphs Side-by-Side: Bar Graph (Recent Performance) + Coloured Line Graph (Completion Rate) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- 1. Recent Performance (BAR GRAPH) -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-lg font-bold text-slate-900">Recent Performance (Scores by Assessment)</h3>
-                <p class="text-xs text-slate-500 font-medium">Evaluation trend across completed quizzes</p>
+                <h3 class="text-lg font-bold text-slate-900">Recent Performance (Scores)</h3>
+                <p class="text-xs text-slate-500">Assessment evaluation scores (%)</p>
               </div>
-              <!-- Chart Mode Toggle -->
-              <div class="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold">
-                <button
-                  @click="chartType = 'both'"
-                  :class="chartType === 'both' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-900'"
-                  class="px-2.5 py-1 rounded-lg transition-all"
-                >
-                  📊 & 📈 Both
-                </button>
-                <button
-                  @click="chartType = 'bar'"
-                  :class="chartType === 'bar' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-900'"
-                  class="px-2.5 py-1 rounded-lg transition-all"
-                >
-                  📶 Bar
-                </button>
-                <button
-                  @click="chartType = 'line'"
-                  :class="chartType === 'line' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-900'"
-                  class="px-2.5 py-1 rounded-lg transition-all"
-                >
-                  📈 Line
-                </button>
-              </div>
+              <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 font-bold text-xs rounded-lg border border-indigo-200">
+                Bar Graph
+              </span>
             </div>
 
-            <!-- SVG Bar & Line Chart Canvas -->
-            <div class="w-full relative bg-slate-50/50 rounded-xl p-3 border border-slate-100">
-              <svg viewBox="0 0 600 240" class="w-full h-64 overflow-visible select-none">
+            <!-- SVG Bar Graph -->
+            <div class="relative bg-slate-50/60 rounded-xl p-3 border border-slate-100">
+              <svg viewBox="0 0 450 200" class="w-full h-56 overflow-visible select-none">
                 <defs>
-                  <!-- Bar Gradient -->
-                  <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="#4f46e5" />
                     <stop offset="100%" stop-color="#818cf8" />
                   </linearGradient>
-                  <!-- Bar Hover Gradient -->
-                  <linearGradient id="barHoverGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#4338ca" />
-                    <stop offset="100%" stop-color="#6366f1" />
-                  </linearGradient>
-                  <!-- Line Area Fill Gradient -->
-                  <linearGradient id="lineAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#0d9488" stop-opacity="0.35" />
-                    <stop offset="100%" stop-color="#0d9488" stop-opacity="0.0" />
-                  </linearGradient>
                 </defs>
 
-                <!-- Horizontal Grid Lines & Y-Axis Labels -->
-                <g class="text-slate-400 font-mono text-[10px]">
-                  <!-- 100% -->
-                  <line x1="50" y1="25" x2="570" y2="25" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
-                  <text x="42" y="28" text-anchor="end" fill="#94a3b8">100%</text>
+                <!-- Gridlines -->
+                <line x1="40" y1="20" x2="430" y2="20" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
+                <text x="32" y="23" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">100%</text>
 
-                  <!-- 75% -->
-                  <line x1="50" y1="66" x2="570" y2="66" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
-                  <text x="42" y="69" text-anchor="end" fill="#94a3b8">75%</text>
+                <line x1="40" y1="60" x2="430" y2="60" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
+                <text x="32" y="63" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">75%</text>
 
-                  <!-- 50% -->
-                  <line x1="50" y1="107" x2="570" y2="107" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
-                  <text x="42" y="110" text-anchor="end" fill="#94a3b8">50%</text>
+                <line x1="40" y1="100" x2="430" y2="100" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
+                <text x="32" y="103" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">50%</text>
 
-                  <!-- 25% -->
-                  <line x1="50" y1="148" x2="570" y2="148" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
-                  <text x="42" y="151" text-anchor="end" fill="#94a3b8">25%</text>
+                <line x1="40" y1="140" x2="430" y2="140" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
+                <text x="32" y="143" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">25%</text>
 
-                  <!-- 0% Baseline -->
-                  <line x1="50" y1="190" x2="570" y2="190" stroke="#cbd5e1" stroke-width="1.5" />
-                  <text x="42" y="193" text-anchor="end" fill="#94a3b8">0%</text>
-                </g>
+                <line x1="40" y1="160" x2="430" y2="160" stroke="#cbd5e1" stroke-width="1.5" />
+                <text x="32" y="163" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">0%</text>
 
-                <!-- BARS (Rendered when chartType is 'both' or 'bar') -->
-                <g v-if="chartType === 'both' || chartType === 'bar'">
-                  <g
-                    v-for="(pt, idx) in chartCoords.points"
-                    :key="'bar-' + pt.id"
-                    @mouseenter="hoveredIndex = idx"
-                    @mouseleave="hoveredIndex = null"
-                    class="cursor-pointer transition-all duration-200"
-                  >
-                    <!-- Background slot track -->
-                    <rect
-                      :x="pt.barX"
-                      y="25"
-                      :width="pt.barW"
-                      height="165"
-                      fill="#f8fafc"
-                      rx="8"
-                    />
-                    <!-- Active Bar -->
-                    <rect
-                      :x="pt.barX"
-                      :y="pt.barY"
-                      :width="pt.barW"
-                      :height="pt.barH"
-                      :fill="hoveredIndex === idx ? 'url(#barHoverGradient)' : 'url(#barGradient)'"
-                      rx="8"
-                      class="transition-all duration-300"
-                    />
-                    <!-- Score on top of bar -->
-                    <text
-                      :x="pt.cx"
-                      :y="pt.barY - 8"
-                      text-anchor="middle"
-                      class="text-[11px] font-extrabold fill-indigo-700"
-                    >
-                      {{ pt.percentage }}%
-                    </text>
-                  </g>
-                </g>
-
-                <!-- LINE GRAPH (Rendered when chartType is 'both' or 'line') -->
-                <g v-if="chartType === 'both' || chartType === 'line'">
-                  <!-- Area Fill -->
-                  <path
-                    :d="chartCoords.areaPath"
-                    fill="url(#lineAreaGradient)"
+                <!-- Bars -->
+                <g v-for="(bar, idx) in barData" :key="'bg-bar-' + idx">
+                  <!-- Background Track -->
+                  <rect :x="bar.x" y="20" :width="bar.w" height="140" fill="#f1f5f9" rx="6" />
+                  <!-- Filled Bar -->
+                  <rect
+                    :x="bar.x"
+                    :y="bar.y"
+                    :width="bar.w"
+                    :height="bar.h"
+                    fill="url(#barGrad)"
+                    rx="6"
+                    class="transition-all duration-300 hover:opacity-90"
                   />
-                  <!-- Main Connected Stroke -->
-                  <polyline
-                    :points="chartCoords.linePoints"
-                    fill="none"
-                    stroke="#0d9488"
-                    stroke-width="3.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <!-- Line Data Points (Nodes) -->
-                  <g
-                    v-for="(pt, idx) in chartCoords.points"
-                    :key="'node-' + pt.id"
-                    @mouseenter="hoveredIndex = idx"
-                    @mouseleave="hoveredIndex = null"
-                    class="cursor-pointer"
-                  >
-                    <circle
-                      :cx="pt.cx"
-                      :cy="pt.cy"
-                      :r="hoveredIndex === idx ? 8 : 5.5"
-                      fill="#ffffff"
-                      stroke="#0d9488"
-                      stroke-width="3"
-                      class="transition-all duration-200 shadow-md"
-                    />
-                    <!-- Indicator dot in node center -->
-                    <circle
-                      :cx="pt.cx"
-                      :cy="pt.cy"
-                      r="2"
-                      fill="#0d9488"
-                    />
-                  </g>
-                </g>
-
-                <!-- X-Axis Labels -->
-                <g v-for="pt in chartCoords.points" :key="'label-' + pt.id">
-                  <text
-                    :x="pt.cx"
-                    y="210"
-                    text-anchor="middle"
-                    class="text-xs font-bold fill-slate-800"
-                  >
-                    {{ pt.courseCode }}
+                  <!-- Score Label on Top -->
+                  <text :x="bar.cx" :y="bar.y - 6" text-anchor="middle" class="text-[11px] font-extrabold fill-indigo-700 font-mono">
+                    {{ bar.percentage }}%
                   </text>
-                  <text
-                    :x="pt.cx"
-                    y="226"
-                    text-anchor="middle"
-                    class="text-[10px] fill-slate-400"
-                  >
-                    {{ pt.title }}
+                  <!-- X-Axis Course Label -->
+                  <text :x="bar.cx" y="178" text-anchor="middle" class="text-xs font-bold fill-slate-800">
+                    {{ bar.courseCode }}
+                  </text>
+                  <text :x="bar.cx" y="192" text-anchor="middle" class="text-[10px] fill-slate-400">
+                    {{ bar.title }}
                   </text>
                 </g>
               </svg>
-
-              <!-- Hover Tooltip -->
-              <div
-                v-if="hoveredIndex !== null && chartCoords.points[hoveredIndex]"
-                class="absolute top-4 right-4 bg-slate-900/90 backdrop-blur-sm text-white px-3.5 py-2 rounded-xl text-xs shadow-xl border border-slate-700 pointer-events-none transition-all"
-              >
-                <div class="font-bold text-teal-300">
-                  {{ chartCoords.points[hoveredIndex].courseCode }} - {{ chartCoords.points[hoveredIndex].title }}
-                </div>
-                <div class="text-[11px] text-slate-300 flex items-center gap-2 mt-0.5">
-                  <span>Score: <strong class="text-white font-mono">{{ chartCoords.points[hoveredIndex].obtainedMarks }} / {{ chartCoords.points[hoveredIndex].totalMarks }}</strong></span>
-                  <span>•</span>
-                  <span>Percentage: <strong class="text-emerald-400 font-mono">{{ chartCoords.points[hoveredIndex].percentage }}%</strong></span>
-                  <span>•</span>
-                  <span>Grade: <strong class="text-amber-400 font-mono">{{ chartCoords.points[hoveredIndex].grade }}</strong></span>
-                </div>
-              </div>
             </div>
 
-            <!-- Legend -->
-            <div class="flex flex-wrap items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-600">
-              <div class="flex items-center gap-5">
-                <span class="flex items-center gap-2 font-medium">
-                  <span class="w-3.5 h-3.5 rounded bg-indigo-600 inline-block shadow-sm"></span>
-                  <span>Bar: Assessment Score (%)</span>
-                </span>
-                <span class="flex items-center gap-2 font-medium">
-                  <span class="w-4 h-1 rounded bg-teal-600 inline-block"></span>
-                  <span class="w-2 h-2 rounded-full border border-teal-600 bg-white inline-block -ml-1"></span>
-                  <span>Line: Performance Trend</span>
-                </span>
-              </div>
-              <span class="text-slate-400 text-[11px]">Hover over bars or dots for quiz details</span>
+            <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+              <span class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span>
+                <span>Indigo Bars: Final Assessment Scores</span>
+              </span>
+              <span class="font-mono text-slate-700 font-bold">Average: {{ overallAverage }}%</span>
             </div>
           </div>
 
-          <!-- Quick Stats Cards -->
-          <div class="space-y-6">
-            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-2">
-              <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Overall Average</div>
-              <div class="text-4xl font-extrabold text-indigo-600 font-mono">{{ overallAverage }}%</div>
-              <p class="text-xs text-slate-500">Across all completed assessments</p>
+          <!-- 2. Completion Rate (COLOURED LINE GRAPH) -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Completion Rate Progress</h3>
+                <p class="text-xs text-slate-500">Cumulative quiz attempt trajectory over weeks</p>
+              </div>
+              <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-bold text-xs rounded-lg border border-emerald-200">
+                Coloured Line
+              </span>
             </div>
-            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-2">
-              <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Completion Rate</div>
-              <div class="text-4xl font-extrabold text-teal-600 font-mono">{{ completionRate }}%</div>
-              <p class="text-xs text-slate-500">3 of 4 assigned quizzes attempted</p>
+
+            <!-- SVG Coloured Line Graph -->
+            <div class="relative bg-slate-50/60 rounded-xl p-3 border border-slate-100">
+              <svg viewBox="0 0 450 200" class="w-full h-56 overflow-visible select-none">
+                <defs>
+                  <linearGradient id="lineAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#059669" stop-opacity="0.30" />
+                    <stop offset="100%" stop-color="#059669" stop-opacity="0.0" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Gridlines -->
+                <line x1="40" y1="20" x2="430" y2="20" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
+                <text x="32" y="23" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">100%</text>
+
+                <line x1="40" y1="60" x2="430" y2="60" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
+                <text x="32" y="63" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">75%</text>
+
+                <line x1="40" y1="100" x2="430" y2="100" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
+                <text x="32" y="103" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">50%</text>
+
+                <line x1="40" y1="140" x2="430" y2="140" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
+                <text x="32" y="143" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">25%</text>
+
+                <line x1="40" y1="160" x2="430" y2="160" stroke="#cbd5e1" stroke-width="1.5" />
+                <text x="32" y="163" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">0%</text>
+
+                <!-- Gradient Area Under Coloured Line -->
+                <path :d="lineAreaData" fill="url(#lineAreaGrad)" />
+
+                <!-- Coloured Line Curve (Emerald / Teal Line) -->
+                <polyline
+                  :points="linePointsData"
+                  fill="none"
+                  stroke="#059669"
+                  stroke-width="3.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+
+                <!-- Coloured Data Point Nodes -->
+                <g v-for="(node, idx) in lineNodes" :key="'node-' + idx">
+                  <circle
+                    :cx="node.x"
+                    :cy="node.y"
+                    r="6"
+                    fill="#ffffff"
+                    stroke="#059669"
+                    stroke-width="3"
+                    class="shadow-md"
+                  />
+                  <!-- Inner dot -->
+                  <circle :cx="node.x" :cy="node.y" r="2.5" fill="#059669" />
+                  <!-- Rate Tag on Top -->
+                  <text :x="node.x" :y="node.y - 10" text-anchor="middle" class="text-[11px] font-extrabold fill-emerald-700 font-mono">
+                    {{ node.rate }}%
+                  </text>
+                  <!-- X-Axis Milestone Label -->
+                  <text :x="node.x" y="178" text-anchor="middle" class="text-xs font-bold fill-slate-800">
+                    {{ node.label }}
+                  </text>
+                  <text :x="node.x" y="192" text-anchor="middle" class="text-[10px] fill-slate-400">
+                    {{ node.sub }}
+                  </text>
+                </g>
+              </svg>
             </div>
-            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-2">
-              <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pending Attempts</div>
-              <div class="text-4xl font-extrabold text-amber-500 font-mono">{{ pendingCount }}</div>
-              <p class="text-xs text-slate-500">Quizzes available to take</p>
+
+            <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+              <span class="flex items-center gap-1.5">
+                <span class="w-4 h-1 rounded bg-emerald-600 inline-block"></span>
+                <span>Emerald Line: Trajectory Towards Completion</span>
+              </span>
+              <span class="font-mono text-emerald-700 font-bold">Current: {{ completionRate }}%</span>
             </div>
+          </div>
+        </div>
+
+        <!-- Quick Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-2">
+            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Overall Average</div>
+            <div class="text-3xl font-extrabold text-indigo-600 font-mono">{{ overallAverage }}%</div>
+            <p class="text-xs text-slate-500">Calculated across 3 completed exams</p>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-2">
+            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Completion Rate</div>
+            <div class="text-3xl font-extrabold text-emerald-600 font-mono">{{ completionRate }}%</div>
+            <p class="text-xs text-slate-500">3 of 4 assigned modules submitted</p>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-2">
+            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pending Attempts</div>
+            <div class="text-3xl font-extrabold text-amber-500 font-mono">{{ pendingCount }}</div>
+            <p class="text-xs text-slate-500">Active quizzes ready to attempt</p>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-2">
+            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Academic Standing</div>
+            <div class="text-3xl font-extrabold text-teal-600 font-mono">Good</div>
+            <p class="text-xs text-slate-500">CGPA: 3.68 (Top 10% in batch)</p>
           </div>
         </div>
       </div>
@@ -292,7 +311,7 @@
       <!-- TAB 2: ASSESSMENTS & QUIZZES -->
       <div v-if="currentTab === 'assessments'" class="space-y-6">
         <div class="flex items-center justify-between">
-          <p class="text-sm text-slate-600">Active and upcoming quizzes generated by course instructors.</p>
+          <p class="text-sm text-slate-600">Active and upcoming quizzes generated by course instructors using AI.</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div v-for="quiz in assessments" :key="quiz.id" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
@@ -332,8 +351,9 @@
         </div>
       </div>
 
-      <!-- TAB 3: ATTEMPT STATUS -->
-      <div v-if="currentTab === 'status'" class="space-y-6">
+      <!-- TAB 3: ATTEMPT STATUS & AUDIT LOGS -->
+      <div v-if="currentTab === 'status'" class="space-y-8">
+        <!-- Section 1: Submission History Table -->
         <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
           <div class="p-6 border-b border-slate-100">
             <h3 class="text-lg font-bold text-slate-900">Quiz Submission History</h3>
@@ -379,6 +399,55 @@
             </table>
           </div>
         </div>
+
+        <!-- Section 2: Assessment Audit Trail Logs (Requested by User) -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-lg font-bold text-slate-900">Assessment Integrity & Proctoring Audit Logs</h3>
+                <span class="px-2.5 py-0.5 bg-teal-50 text-teal-700 text-[10px] font-bold rounded-full border border-teal-200 uppercase">
+                  AI Proctor Audit Trail
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Detailed record of session checkpoints, auto-saves, and cryptographic verification logs for academic integrity.</p>
+            </div>
+            <span class="text-xs font-mono text-slate-400">Session ID: sess_ptut_889a7</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 text-xs text-slate-500 uppercase font-semibold border-b border-slate-100">
+                <tr>
+                  <th class="px-6 py-4">Timestamp</th>
+                  <th class="px-6 py-4">Event Type</th>
+                  <th class="px-6 py-4">Assessment / Module</th>
+                  <th class="px-6 py-4">Client / Device IP</th>
+                  <th class="px-6 py-4">Integrity Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700 font-mono text-xs">
+                <tr v-for="log in auditLogs" :key="log.id" class="hover:bg-slate-50/60 transition-colors">
+                  <td class="px-6 py-4 text-slate-500 whitespace-nowrap">{{ log.timestamp }}</td>
+                  <td class="px-6 py-4 font-sans font-bold text-slate-900 flex items-center gap-2">
+                    <span>{{ log.icon }}</span>
+                    <span>{{ log.event }}</span>
+                  </td>
+                  <td class="px-6 py-4 text-slate-700 font-sans font-medium">{{ log.assessment }}</td>
+                  <td class="px-6 py-4 text-slate-500">{{ log.device }}</td>
+                  <td class="px-6 py-4">
+                    <span :class="{
+                      'bg-emerald-50 text-emerald-700 border-emerald-200': log.status === 'Verified Clean ✓',
+                      'bg-blue-50 text-blue-700 border-blue-200': log.status === 'Logged',
+                      'bg-indigo-50 text-indigo-700 border-indigo-200': log.status === 'Hash Verified'
+                    }" class="px-2.5 py-1 text-[11px] font-semibold rounded-full border inline-block">
+                      {{ log.status }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       <!-- TAB 4: RESULT & GRADES -->
@@ -416,6 +485,141 @@
             <button @click="openDetailModal(res)" class="w-full py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-xl transition-colors text-center">
               View Detailed Breakdown →
             </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: NOTIFICATIONS (Restored Page) -->
+      <div v-if="currentTab === 'notifications'" class="space-y-6">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Student Notifications</h3>
+              <p class="text-xs text-slate-500">AI assessment alerts, instructor releases, and institutional reminders.</p>
+            </div>
+            <button @click="markAllNotificationsAsRead" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition-colors">
+              ✓ Mark all as read
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <div
+              v-for="notif in notifications"
+              :key="notif.id"
+              :class="notif.read ? 'bg-white border-slate-200' : 'bg-teal-50/40 border-teal-200'"
+              class="border rounded-2xl p-4 flex items-start gap-4 transition-all"
+            >
+              <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-lg shadow-sm shrink-0">
+                {{ notif.icon }}
+              </div>
+              <div class="flex-1 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-slate-900">{{ notif.title }}</span>
+                  <span class="text-[11px] text-slate-400 font-mono">{{ notif.time }}</span>
+                </div>
+                <p class="text-xs text-slate-600">{{ notif.message }}</p>
+                <div class="flex items-center gap-2 pt-1">
+                  <span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-semibold rounded">
+                    {{ notif.category }}
+                  </span>
+                  <span v-if="!notif.read" class="w-2 h-2 rounded-full bg-teal-600"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: PROFILE & ACCOUNT (Restored Page) -->
+      <div v-if="currentTab === 'profile'" class="space-y-8">
+        <!-- Identity Banner -->
+        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-teal-900 text-white rounded-3xl p-8 shadow-md flex flex-wrap items-center justify-between gap-6">
+          <div class="flex items-center gap-5">
+            <div class="w-20 h-20 rounded-2xl bg-teal-500 text-white font-extrabold text-2xl flex items-center justify-center shadow-lg border-2 border-teal-300">
+              AK
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <h2 class="text-2xl font-black text-white">{{ user.name }}</h2>
+                <span class="px-2.5 py-0.5 bg-teal-500/20 text-teal-300 border border-teal-500/40 text-xs font-semibold rounded-full">Enrolled</span>
+              </div>
+              <p class="text-sm text-slate-300">{{ user.degree }} • Semester {{ user.semester }}</p>
+              <p class="text-xs font-mono text-teal-400">Roll No: {{ user.rollNo }} • Registration: {{ user.regNo }}</p>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <span class="px-4 py-2 bg-white/10 rounded-xl text-xs font-bold text-white border border-white/10">
+              Department of Computer Science & IT
+            </span>
+          </div>
+        </div>
+
+        <!-- Academic Record & Profile Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+            <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Academic Record</h4>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between py-1.5 border-b border-slate-100">
+                <span class="text-slate-500">Current CGPA:</span>
+                <span class="font-extrabold font-mono text-emerald-600 text-sm">3.68 / 4.0</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-100">
+                <span class="text-slate-500">Completed Credits:</span>
+                <span class="font-bold font-mono text-slate-800">78 Cr. Hrs</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-100">
+                <span class="text-slate-500">Attendance Standing:</span>
+                <span class="font-bold text-teal-600">94.5%</span>
+              </div>
+              <div class="flex justify-between py-1.5">
+                <span class="text-slate-500">Academic Status:</span>
+                <span class="font-bold text-emerald-600">Good Standing</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+            <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Contact & University ID</h4>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between py-1.5 border-b border-slate-100">
+                <span class="text-slate-500">Institutional Email:</span>
+                <span class="font-mono text-slate-800 font-bold truncate">{{ user.email }}</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-100">
+                <span class="text-slate-500">Campus:</span>
+                <span class="font-bold text-slate-800">Main Campus, Lahore</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-100">
+                <span class="text-slate-500">Batch:</span>
+                <span class="font-bold text-slate-800">Fall 2022 - 2026</span>
+              </div>
+              <div class="flex justify-between py-1.5">
+                <span class="text-slate-500">Account Type:</span>
+                <span class="font-bold text-indigo-600">Supabase SSO Verified</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+            <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Enrolled Courses (4)</h4>
+            <div class="space-y-2 text-xs font-mono">
+              <div class="p-2 bg-slate-50 rounded-lg flex justify-between">
+                <span>CS-304 Database Systems</span>
+                <span class="font-bold text-teal-700">3 Cr</span>
+              </div>
+              <div class="p-2 bg-slate-50 rounded-lg flex justify-between">
+                <span>CS-301 Data Structures</span>
+                <span class="font-bold text-teal-700">4 Cr</span>
+              </div>
+              <div class="p-2 bg-slate-50 rounded-lg flex justify-between">
+                <span>SE-402 Software Engineering</span>
+                <span class="font-bold text-teal-700">3 Cr</span>
+              </div>
+              <div class="p-2 bg-slate-50 rounded-lg flex justify-between">
+                <span>CS-306 Computer Networks</span>
+                <span class="font-bold text-teal-700">3 Cr</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -511,15 +715,123 @@ export default {
   data() {
     return {
       currentTab: 'overview',
-      chartType: 'both',
-      hoveredIndex: null,
-      user: { name: 'Ahmed Khan', email: 'ahmed.k22@ptut.edu.pk' },
+      user: {
+        name: 'Ahmed Khan',
+        email: 'ahmed.k22@ptut.edu.pk',
+        rollNo: '22-CS-104',
+        regNo: 'PTUT-2022-CS-042',
+        degree: 'BS Computer Science',
+        semester: '5th'
+      },
       selectedResultModal: null,
       activeQuiz: null,
       currentQuestionIndex: 0,
       quizSecondsLeft: 600,
       timerInterval: null,
       studentAnswers: {},
+      notifications: [
+        {
+          id: 1,
+          icon: '🎓',
+          title: 'AI Assessment Graded: DB Normalization',
+          message: 'Dr. Usman Tariq has approved and released the AI evaluation results. You scored 90% (Grade A).',
+          time: '1 hour ago',
+          category: 'Grades',
+          read: false
+        },
+        {
+          id: 2,
+          icon: '📝',
+          title: 'New Quiz Published: Heap Sort & Priority Queues',
+          message: 'A new 15-minute quiz for CS-301 has been generated and scheduled for completion.',
+          time: '3 hours ago',
+          category: 'Quizzes',
+          read: false
+        },
+        {
+          id: 3,
+          icon: '💬',
+          title: 'Feedback Available: SE Requirements',
+          message: 'Teacher comments and rubric breakdown have been posted for your recent attempt.',
+          time: 'Yesterday',
+          category: 'Feedback',
+          read: false
+        },
+        {
+          id: 4,
+          icon: '⏱️',
+          title: 'Upcoming Deadline Reminder',
+          message: 'Transaction Management & Concurrency quiz is due in 4 days.',
+          time: '2 days ago',
+          category: 'Quizzes',
+          read: true
+        },
+        {
+          id: 5,
+          icon: '🛡️',
+          title: 'Security & Proctor Checkpoint Passed',
+          message: 'Your recent session audit logs were cryptographically verified with 0 violations.',
+          time: '3 days ago',
+          category: 'System',
+          read: true
+        }
+      ],
+      auditLogs: [
+        {
+          id: 1,
+          icon: '🔒',
+          timestamp: '20-Nov-2026 11:45:12 AM',
+          event: 'Final Submission Hash Verified',
+          assessment: 'CS-304: DB Normalization',
+          device: 'Chrome 122 • 192.168.10.45',
+          status: 'Hash Verified'
+        },
+        {
+          id: 2,
+          icon: '👁️',
+          timestamp: '20-Nov-2026 11:43:08 AM',
+          event: 'Tab Focus Checkpoint (Zero Leaves)',
+          assessment: 'CS-304: DB Normalization',
+          device: 'Chrome 122 • 192.168.10.45',
+          status: 'Verified Clean ✓'
+        },
+        {
+          id: 3,
+          icon: '💾',
+          timestamp: '20-Nov-2026 11:38:40 AM',
+          event: 'Auto-Save Response State #2',
+          assessment: 'CS-304: DB Normalization',
+          device: 'Chrome 122 • 192.168.10.45',
+          status: 'Logged'
+        },
+        {
+          id: 4,
+          icon: '🚀',
+          timestamp: '20-Nov-2026 11:25:00 AM',
+          event: 'Quiz Session Initialized',
+          assessment: 'CS-304: DB Normalization',
+          device: 'Chrome 122 • 192.168.10.45',
+          status: 'Verified Clean ✓'
+        },
+        {
+          id: 5,
+          icon: '🔒',
+          timestamp: '18-Nov-2026 02:15:33 PM',
+          event: 'Final Submission Hash Verified',
+          assessment: 'CS-301: Data Structures Quiz',
+          device: 'Edge 120 • 192.168.10.78',
+          status: 'Hash Verified'
+        },
+        {
+          id: 6,
+          icon: '🚀',
+          timestamp: '15-Nov-2026 04:30:19 PM',
+          event: 'Final Submission Hash Verified',
+          assessment: 'SE-402: SE Requirements',
+          device: 'Chrome 122 • 192.168.10.45',
+          status: 'Hash Verified'
+        }
+      ],
       finalResults: [
         {
           id: 1,
@@ -704,10 +1016,15 @@ export default {
       switch (this.currentTab) {
         case 'overview': return 'Overview & Analytics';
         case 'assessments': return 'Assessments & Quizzes';
-        case 'status': return 'Attempt Status';
+        case 'status': return 'Attempt Status & Audit Logs';
         case 'results': return 'Result & Grades';
+        case 'notifications': return 'Notifications & Announcements';
+        case 'profile': return 'Student Profile & Academic Record';
         default: return 'Student Portal';
       }
+    },
+    unreadCount() {
+      return this.notifications.filter(n => !n.read).length;
     },
     overallAverage() {
       if (!this.finalResults.length) return '0.0';
@@ -720,41 +1037,54 @@ export default {
     pendingCount() {
       return this.assessments.filter(a => a.status === 'Available').length;
     },
-    chartCoords() {
-      const top = 25;
-      const bottom = 190;
-      const h = bottom - top; // 165
+    // Calculated coordinates for the Bar Graph
+    barData() {
+      const top = 20;
+      const bottom = 160;
+      const h = bottom - top; // 140
       const left = 50;
-      const totalW = 520;
-      const n = (this.finalResults && this.finalResults.length) ? this.finalResults.length : 1;
+      const totalW = 370;
+      const n = this.finalResults.length || 1;
       const spacing = totalW / n;
-      const barW = Math.min(64, Math.max(36, spacing * 0.45));
+      const barW = 54;
 
-      const points = this.finalResults.map((r, i) => {
+      return this.finalResults.map((r, i) => {
         const cx = Math.round(left + spacing * i + spacing / 2);
-        const cy = Math.round(bottom - (r.percentage / 100) * h);
-        const barX = Math.round(cx - barW / 2);
         const barH = Math.round((r.percentage / 100) * h);
+        const y = bottom - barH;
         return {
           ...r,
           cx,
-          cy,
-          barX,
-          barY: cy,
-          barW,
-          barH
+          x: cx - barW / 2,
+          y,
+          w: barW,
+          h: barH
         };
       });
-
-      const linePoints = points.map(p => `${p.cx},${p.cy}`).join(' ');
-      const areaPath = points.length
-        ? `M ${points[0].cx},${bottom} ` + points.map(p => `L ${p.cx},${p.cy}`).join(' ') + ` L ${points[points.length - 1].cx},${bottom} Z`
-        : '';
-
-      return { points, linePoints, areaPath };
+    },
+    // Calculated coordinates for the Coloured Line Graph (Completion Progress)
+    lineNodes() {
+      const milestones = [
+        { label: 'Week 1', sub: 'Baseline', rate: 25, x: 65, y: 125 },
+        { label: 'Week 2', sub: 'Quiz 1', rate: 50, x: 170, y: 90 },
+        { label: 'Week 3', sub: 'Quiz 2', rate: 75, x: 285, y: 55 },
+        { label: 'Week 4', sub: 'Current', rate: parseInt(this.completionRate), x: 400, y: 38 }
+      ];
+      return milestones;
+    },
+    linePointsData() {
+      return this.lineNodes.map(m => `${m.x},${m.y}`).join(' ');
+    },
+    lineAreaData() {
+      const nodes = this.lineNodes;
+      if (!nodes.length) return '';
+      return `M ${nodes[0].x},160 ` + nodes.map(m => `L ${m.x},${m.y}`).join(' ') + ` L ${nodes[nodes.length - 1].x},160 Z`;
     }
   },
   methods: {
+    markAllNotificationsAsRead() {
+      this.notifications.forEach(n => n.read = true);
+    },
     openDetailModal(res) {
       this.selectedResultModal = res;
     },
@@ -801,16 +1131,30 @@ export default {
     },
     submitQuiz() {
       clearInterval(this.timerInterval);
-      alert('Quiz submitted successfully! Your attempt has been sent for AI grading.');
+      alert('Quiz submitted successfully! Your attempt has been recorded with audit verification.');
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
       this.attemptHistory.unshift({
         id: Date.now(),
         quizTitle: this.activeQuiz.title,
         courseCode: this.activeQuiz.courseCode,
-        submittedAt: 'Just now',
+        submittedAt: `Today ${timeStr}`,
         status: 'Under Review',
         score: null,
         resultId: null
       });
+
+      this.auditLogs.unshift({
+        id: Date.now(),
+        icon: '🔒',
+        timestamp: `Today ${timeStr}`,
+        event: 'Final Submission Hash Verified',
+        assessment: `${this.activeQuiz.courseCode}: ${this.activeQuiz.title}`,
+        device: 'Chrome 122 • 192.168.10.45',
+        status: 'Hash Verified'
+      });
+
       this.activeQuiz = null;
       this.currentTab = 'status';
     },

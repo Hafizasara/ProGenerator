@@ -1,8 +1,8 @@
 <template>
-  <div class="min-h-screen bg-slate-50 flex">
-    <!-- Icon Rail Sidebar -->
-    <aside class="w-20 bg-slate-900 text-slate-300 flex flex-col items-center py-8 gap-8 border-r border-slate-800">
-      <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-white font-bold text-lg shadow-md">
+  <div class="h-screen bg-slate-50 flex overflow-hidden">
+    <!-- Fixed & Immovable Icon Rail Sidebar -->
+    <aside class="w-20 h-full bg-slate-900 text-slate-300 flex flex-col items-center py-8 gap-8 border-r border-slate-800 shrink-0 select-none">
+      <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-white font-bold text-lg shadow-md shrink-0">
         AD
       </div>
       <nav class="flex flex-col gap-4">
@@ -16,8 +16,8 @@
       </div>
     </aside>
 
-    <!-- Main Content -->
-    <main class="flex-1 p-8 space-y-8">
+    <!-- Scrollable Main Content -->
+    <main class="flex-1 h-full overflow-y-auto p-8 space-y-8">
       <header class="flex items-center justify-between bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
         <div>
           <h1 class="text-2xl font-extrabold text-slate-900">Admin Dashboard</h1>
