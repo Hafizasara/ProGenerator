@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="min-h-screen bg-slate-50 flex">
     <!-- Sidebar -->
     <aside v-if="!activeQuiz" class="w-64 bg-slate-900 text-slate-300 flex flex-col border-r border-slate-800 shrink-0">
@@ -52,28 +52,219 @@
       <!-- TAB 1: OVERVIEW & ANALYTICS -->
       <div v-if="currentTab === 'overview'" class="space-y-8">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <!-- Recent Performance Bar Graph -->
-          <div class="md:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
-            <div class="flex items-center justify-between">
-              <h3 class="text-lg font-bold text-slate-900">Recent Performance (Scores by Assessment)</h3>
-              <span class="text-xs text-slate-500 font-medium">Last 3 evaluated quizzes</span>
+          <!-- Recent Performance Bar & Line Graph -->
+          <div class="md:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Recent Performance (Scores by Assessment)</h3>
+                <p class="text-xs text-slate-500 font-medium">Evaluation trend across completed quizzes</p>
+              </div>
+              <!-- Chart Mode Toggle -->
+              <div class="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                <button
+                  @click="chartType = 'both'"
+                  :class="chartType === 'both' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-900'"
+                  class="px-2.5 py-1 rounded-lg transition-all"
+                >
+                  📊 & 📈 Both
+                </button>
+                <button
+                  @click="chartType = 'bar'"
+                  :class="chartType === 'bar' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-900'"
+                  class="px-2.5 py-1 rounded-lg transition-all"
+                >
+                  📶 Bar
+                </button>
+                <button
+                  @click="chartType = 'line'"
+                  :class="chartType === 'line' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-900'"
+                  class="px-2.5 py-1 rounded-lg transition-all"
+                >
+                  📈 Line
+                </button>
+              </div>
             </div>
-            <div class="h-64 flex items-end justify-around gap-4 px-4 pb-8 border-b border-slate-100">
-              <div v-for="res in finalResults" :key="res.id" class="flex flex-col items-center gap-2 flex-1 group relative">
-                <!-- Bar -->
-                <div class="w-14 bg-indigo-600 rounded-t-lg transition-all hover:bg-indigo-500 shadow-sm" :style="{ height: res.percentage + '%' }"></div>
-                <!-- Label -->
-                <span class="text-xs font-bold text-slate-600 truncate w-full text-center">{{ res.courseCode }}</span>
-                <!-- Tooltip -->
-                <div class="absolute -top-10 bg-slate-900 text-white text-xs py-1 px-2.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-md pointer-events-none">
-                  {{ res.percentage }}% ({{ res.obtainedMarks }}/{{ res.totalMarks }})
+
+            <!-- SVG Bar & Line Chart Canvas -->
+            <div class="w-full relative bg-slate-50/50 rounded-xl p-3 border border-slate-100">
+              <svg viewBox="0 0 600 240" class="w-full h-64 overflow-visible select-none">
+                <defs>
+                  <!-- Bar Gradient -->
+                  <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4f46e5" />
+                    <stop offset="100%" stop-color="#818cf8" />
+                  </linearGradient>
+                  <!-- Bar Hover Gradient -->
+                  <linearGradient id="barHoverGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4338ca" />
+                    <stop offset="100%" stop-color="#6366f1" />
+                  </linearGradient>
+                  <!-- Line Area Fill Gradient -->
+                  <linearGradient id="lineAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0d9488" stop-opacity="0.35" />
+                    <stop offset="100%" stop-color="#0d9488" stop-opacity="0.0" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Horizontal Grid Lines & Y-Axis Labels -->
+                <g class="text-slate-400 font-mono text-[10px]">
+                  <!-- 100% -->
+                  <line x1="50" y1="25" x2="570" y2="25" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
+                  <text x="42" y="28" text-anchor="end" fill="#94a3b8">100%</text>
+
+                  <!-- 75% -->
+                  <line x1="50" y1="66" x2="570" y2="66" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
+                  <text x="42" y="69" text-anchor="end" fill="#94a3b8">75%</text>
+
+                  <!-- 50% -->
+                  <line x1="50" y1="107" x2="570" y2="107" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
+                  <text x="42" y="110" text-anchor="end" fill="#94a3b8">50%</text>
+
+                  <!-- 25% -->
+                  <line x1="50" y1="148" x2="570" y2="148" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
+                  <text x="42" y="151" text-anchor="end" fill="#94a3b8">25%</text>
+
+                  <!-- 0% Baseline -->
+                  <line x1="50" y1="190" x2="570" y2="190" stroke="#cbd5e1" stroke-width="1.5" />
+                  <text x="42" y="193" text-anchor="end" fill="#94a3b8">0%</text>
+                </g>
+
+                <!-- BARS (Rendered when chartType is 'both' or 'bar') -->
+                <g v-if="chartType === 'both' || chartType === 'bar'">
+                  <g
+                    v-for="(pt, idx) in chartCoords.points"
+                    :key="'bar-' + pt.id"
+                    @mouseenter="hoveredIndex = idx"
+                    @mouseleave="hoveredIndex = null"
+                    class="cursor-pointer transition-all duration-200"
+                  >
+                    <!-- Background slot track -->
+                    <rect
+                      :x="pt.barX"
+                      y="25"
+                      :width="pt.barW"
+                      height="165"
+                      fill="#f8fafc"
+                      rx="8"
+                    />
+                    <!-- Active Bar -->
+                    <rect
+                      :x="pt.barX"
+                      :y="pt.barY"
+                      :width="pt.barW"
+                      :height="pt.barH"
+                      :fill="hoveredIndex === idx ? 'url(#barHoverGradient)' : 'url(#barGradient)'"
+                      rx="8"
+                      class="transition-all duration-300"
+                    />
+                    <!-- Score on top of bar -->
+                    <text
+                      :x="pt.cx"
+                      :y="pt.barY - 8"
+                      text-anchor="middle"
+                      class="text-[11px] font-extrabold fill-indigo-700"
+                    >
+                      {{ pt.percentage }}%
+                    </text>
+                  </g>
+                </g>
+
+                <!-- LINE GRAPH (Rendered when chartType is 'both' or 'line') -->
+                <g v-if="chartType === 'both' || chartType === 'line'">
+                  <!-- Area Fill -->
+                  <path
+                    :d="chartCoords.areaPath"
+                    fill="url(#lineAreaGradient)"
+                  />
+                  <!-- Main Connected Stroke -->
+                  <polyline
+                    :points="chartCoords.linePoints"
+                    fill="none"
+                    stroke="#0d9488"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <!-- Line Data Points (Nodes) -->
+                  <g
+                    v-for="(pt, idx) in chartCoords.points"
+                    :key="'node-' + pt.id"
+                    @mouseenter="hoveredIndex = idx"
+                    @mouseleave="hoveredIndex = null"
+                    class="cursor-pointer"
+                  >
+                    <circle
+                      :cx="pt.cx"
+                      :cy="pt.cy"
+                      :r="hoveredIndex === idx ? 8 : 5.5"
+                      fill="#ffffff"
+                      stroke="#0d9488"
+                      stroke-width="3"
+                      class="transition-all duration-200 shadow-md"
+                    />
+                    <!-- Indicator dot in node center -->
+                    <circle
+                      :cx="pt.cx"
+                      :cy="pt.cy"
+                      r="2"
+                      fill="#0d9488"
+                    />
+                  </g>
+                </g>
+
+                <!-- X-Axis Labels -->
+                <g v-for="pt in chartCoords.points" :key="'label-' + pt.id">
+                  <text
+                    :x="pt.cx"
+                    y="210"
+                    text-anchor="middle"
+                    class="text-xs font-bold fill-slate-800"
+                  >
+                    {{ pt.courseCode }}
+                  </text>
+                  <text
+                    :x="pt.cx"
+                    y="226"
+                    text-anchor="middle"
+                    class="text-[10px] fill-slate-400"
+                  >
+                    {{ pt.title }}
+                  </text>
+                </g>
+              </svg>
+
+              <!-- Hover Tooltip -->
+              <div
+                v-if="hoveredIndex !== null && chartCoords.points[hoveredIndex]"
+                class="absolute top-4 right-4 bg-slate-900/90 backdrop-blur-sm text-white px-3.5 py-2 rounded-xl text-xs shadow-xl border border-slate-700 pointer-events-none transition-all"
+              >
+                <div class="font-bold text-teal-300">
+                  {{ chartCoords.points[hoveredIndex].courseCode }} - {{ chartCoords.points[hoveredIndex].title }}
+                </div>
+                <div class="text-[11px] text-slate-300 flex items-center gap-2 mt-0.5">
+                  <span>Score: <strong class="text-white font-mono">{{ chartCoords.points[hoveredIndex].obtainedMarks }} / {{ chartCoords.points[hoveredIndex].totalMarks }}</strong></span>
+                  <span>•</span>
+                  <span>Percentage: <strong class="text-emerald-400 font-mono">{{ chartCoords.points[hoveredIndex].percentage }}%</strong></span>
+                  <span>•</span>
+                  <span>Grade: <strong class="text-amber-400 font-mono">{{ chartCoords.points[hoveredIndex].grade }}</strong></span>
                 </div>
               </div>
             </div>
-            <div class="flex flex-wrap justify-center gap-6 text-xs text-slate-600">
-              <span v-for="res in finalResults" :key="res.id" class="flex items-center gap-1.5 font-medium">
-                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> {{ res.courseCode }}: {{ res.title }} ({{ res.percentage }}%)
-              </span>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-600">
+              <div class="flex items-center gap-5">
+                <span class="flex items-center gap-2 font-medium">
+                  <span class="w-3.5 h-3.5 rounded bg-indigo-600 inline-block shadow-sm"></span>
+                  <span>Bar: Assessment Score (%)</span>
+                </span>
+                <span class="flex items-center gap-2 font-medium">
+                  <span class="w-4 h-1 rounded bg-teal-600 inline-block"></span>
+                  <span class="w-2 h-2 rounded-full border border-teal-600 bg-white inline-block -ml-1"></span>
+                  <span>Line: Performance Trend</span>
+                </span>
+              </div>
+              <span class="text-slate-400 text-[11px]">Hover over bars or dots for quiz details</span>
             </div>
           </div>
 
@@ -320,6 +511,8 @@ export default {
   data() {
     return {
       currentTab: 'overview',
+      chartType: 'both',
+      hoveredIndex: null,
       user: { name: 'Ahmed Khan', email: 'ahmed.k22@ptut.edu.pk' },
       selectedResultModal: null,
       activeQuiz: null,
@@ -526,6 +719,39 @@ export default {
     },
     pendingCount() {
       return this.assessments.filter(a => a.status === 'Available').length;
+    },
+    chartCoords() {
+      const top = 25;
+      const bottom = 190;
+      const h = bottom - top; // 165
+      const left = 50;
+      const totalW = 520;
+      const n = (this.finalResults && this.finalResults.length) ? this.finalResults.length : 1;
+      const spacing = totalW / n;
+      const barW = Math.min(64, Math.max(36, spacing * 0.45));
+
+      const points = this.finalResults.map((r, i) => {
+        const cx = Math.round(left + spacing * i + spacing / 2);
+        const cy = Math.round(bottom - (r.percentage / 100) * h);
+        const barX = Math.round(cx - barW / 2);
+        const barH = Math.round((r.percentage / 100) * h);
+        return {
+          ...r,
+          cx,
+          cy,
+          barX,
+          barY: cy,
+          barW,
+          barH
+        };
+      });
+
+      const linePoints = points.map(p => `${p.cx},${p.cy}`).join(' ');
+      const areaPath = points.length
+        ? `M ${points[0].cx},${bottom} ` + points.map(p => `L ${p.cx},${p.cy}`).join(' ') + ` L ${points[points.length - 1].cx},${bottom} Z`
+        : '';
+
+      return { points, linePoints, areaPath };
     }
   },
   methods: {
