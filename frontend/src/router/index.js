@@ -1,0 +1,37 @@
+import { createRouter, createWebHistory } from 'vue-router';
+import HomeView from '../views/HomeView.vue';
+import AboutView from '../views/AboutView.vue';
+import ServicesView from '../views/ServicesView.vue';
+import PricingView from '../views/PricingView.vue';
+import ContactView from '../views/ContactView.vue';
+import LoginView from '../views/LoginView.vue';
+import SignupView from '../views/SignupView.vue';
+
+// Dashboard Views
+import SDashboard from '../views/dashboards/SDashboard.vue';
+import TDashboard from '../views/dashboards/TDashboard.vue';
+import ADashboard from '../views/dashboards/ADashboard.vue';
+import SADashboard from '../views/dashboards/SADashboard.vue';
+
+const routes = [
+  { path: '/', name: 'Home', component: HomeView },
+  { path: '/about', name: 'About', component: AboutView },
+  { path: '/services', name: 'Services', component: ServicesView },
+  { path: '/pricing', name: 'Pricing', component: PricingView },
+  { path: '/contact', name: 'Contact', component: ContactView },
+  { path: '/login', name: 'Login', component: LoginView },
+  { path: '/signup', name: 'Signup', component: SignupView },
+
+  // Updated Dashboard Routes
+  { path: '/sdashboard', name: 'SDashboard', component: SDashboard },
+  { path: '/tdashboard', name: 'TDashboard', component: TDashboard },
+  { path: '/adashboard', name: 'ADashboard', component: ADashboard },
+  { path: '/superadmindashboard', name: 'SADashboard', component: SADashboard }
+];
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+});
+
+export default router;
