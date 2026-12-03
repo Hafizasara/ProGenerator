@@ -38,6 +38,9 @@
       </div>
 
       <form @submit.prevent="handleLogin" class="space-y-4">
+        <div v-if="errorMessage" class="bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-xl">
+          {{ errorMessage }}
+        </div>
         <div v-if="selectedRole === 'student'" class="bg-teal-50 border border-teal-200 text-teal-800 text-xs p-3 rounded-xl flex items-center gap-2">
           <span>ℹ️</span> Students must sign in using their official <strong>.ptut</strong> Google account.
         </div>
@@ -56,7 +59,7 @@
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Password</label>
-            <a href="#" class="text-xs text-indigo-600 hover:underline">Forgot password?</a>
+            <router-link to="/contact" class="text-xs text-indigo-600 hover:underline">Forgot password?</router-link>
           </div>
           <input
             type="password"
@@ -109,21 +112,79 @@
 </template>
 
 <script>
+import { supabase, getCurrentUserProfile } from '../lib/supabase.js';
+
 export default {
   name: 'LoginView',
   data() {
     return {
       selectedRole: 'teacher',
       email: '',
-      password: ''
+      password: '',
+      loading: false,
+      errorMessage: ''
     };
   },
   methods: {
-    handleLogin() {
-      alert(`Authenticated successfully as ${this.selectedRole.toUpperCase()} via Supabase!`);
+    routeByRole(role) {
+      const r = (role || this.selectedRole || 'student').toLowerCase();
+      if (r === 'teacher') {
+        this.$router.push('/tdashboard');
+      } else if (r === 'student') {
+        this.$router.push('/sdashboard');
+      } else if (r === 'admin') {
+        this.$router.push('/adashboard');
+      } else {
+        this.$router.push('/superadmindashboard');
+      }
     },
-    handleGoogleLogin() {
-      alert('Initiating Google OAuth login for official .ptut account...');
+    async handleLogin() {
+      this.errorMessage = '';
+      this.loading = true;
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: this.email.trim(),
+          password: this.password
+        });
+        if (error) {
+          this.errorMessage = error.message;
+          return;
+        }
+        const profile = await getCurrentUserProfile();
+        const role = profile?.role || data.user?.user_metadata?.role || this.selectedRole;
+        this.routeByRole(role);
+      } catch (err) {
+        this.errorMessage = err.message || 'Sign in failed. Please try again.';
+      } finally {
+        this.loading = false;
+      }
+    },
+    async handleGoogleLogin() {
+      this.errorMessage = '';
+      this.loading = true;
+      try {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: `${window.location.origin}/sdashboard`
+          }
+        });
+        if (error) {
+          this.errorMessage = error.message;
+        }
+      } catch (err) {
+        this.errorMessage = err.message || 'Google sign in failed.';
+      } finally {
+        this.loading = false;
+      }
+    }
+  },
+  mounted() {
+    if (this.$route.query.role) {
+      const r = this.$route.query.role.toLowerCase();
+      if (['teacher', 'student', 'admin'].includes(r)) {
+        this.selectedRole = r;
+      }
     }
   }
 }

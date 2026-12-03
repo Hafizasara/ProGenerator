@@ -14,6 +14,12 @@
       </div>
 
       <form @submit.prevent="handleSignup" class="space-y-4">
+        <div v-if="errorMessage" class="bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-xl">
+          {{ errorMessage }}
+        </div>
+        <div v-if="successMessage" class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs p-3 rounded-xl">
+          {{ successMessage }}
+        </div>
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Full Name</label>
           <input type="text" v-model="form.name" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 outline-none text-sm" placeholder="Dr. Sarah Khan" />
@@ -51,6 +57,8 @@
 </template>
 
 <script>
+import { supabase } from '../lib/supabase.js';
+
 export default {
   name: 'SignupView',
   data() {
@@ -60,15 +68,47 @@ export default {
         email: '',
         role: 'student',
         password: ''
-      }
+      },
+      loading: false,
+      errorMessage: '',
+      successMessage: ''
     };
   },
   methods: {
-    handleSignup() {
-      alert(`Registration request submitted for ${this.form.email} as ${this.form.role}.`);
-      this.form.name = '';
-      this.form.email = '';
-      this.form.password = '';
+    async handleSignup() {
+      this.errorMessage = '';
+      this.successMessage = '';
+      this.loading = true;
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: this.form.email.trim(),
+          password: this.form.password,
+          options: {
+            data: {
+              full_name: this.form.name.trim(),
+              role: this.form.role
+            }
+          }
+        });
+        if (error) {
+          this.errorMessage = error.message;
+          return;
+        }
+        if (data.session) {
+          this.successMessage = 'Account created! Redirecting to your portal...';
+          const target = this.form.role === 'teacher' ? '/tdashboard' : '/sdashboard';
+          setTimeout(() => this.$router.push(target), 800);
+        } else {
+          this.successMessage = `Account created for ${this.form.email}. Please check your email to verify your account, then sign in.`;
+          this.form.name = '';
+          this.form.email = '';
+          this.form.password = '';
+        }
+      } catch (err) {
+        this.errorMessage = err.message || 'Registration failed.';
+      } finally {
+        this.loading = false;
+      }
     }
   }
 }

@@ -65,6 +65,8 @@
 </template>
 
 <script>
+import { apiFetch } from '../lib/api.js';
+
 export default {
   name: 'ContactView',
   data() {
@@ -73,15 +75,27 @@ export default {
         name: '',
         email: '',
         message: ''
-      }
+      },
+      submitting: false
     };
   },
   methods: {
-    handleSubmit() {
-      alert(`Thank you, ${this.form.name}. Your inquiry has been sent to PTUT IT support.`);
-      this.form.name = '';
-      this.form.email = '';
-      this.form.message = '';
+    async handleSubmit() {
+      this.submitting = true;
+      try {
+        await apiFetch('/contact', {
+          method: 'POST',
+          body: JSON.stringify(this.form)
+        });
+        alert(`Thank you, ${this.form.name}. Your inquiry has been saved and sent to PTUT IT support.`);
+        this.form.name = '';
+        this.form.email = '';
+        this.form.message = '';
+      } catch (err) {
+        alert(err.message || 'Failed to send inquiry. Please try again.');
+      } finally {
+        this.submitting = false;
+      }
     }
   }
 }

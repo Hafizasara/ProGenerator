@@ -1,21 +1,24 @@
 <template>
-  <div class="h-screen bg-slate-50 flex overflow-hidden">
-    <!-- Fixed & Immovable Sidebar -->
-    <aside v-if="!activeQuiz" class="w-64 h-full bg-slate-900 text-slate-300 flex flex-col border-r border-slate-800 shrink-0 select-none">
-      <div class="p-6 border-b border-slate-800 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center text-white font-bold text-lg shadow-md shrink-0">SD</div>
+  <div class="h-screen bg-slate-50 flex overflow-hidden font-inter">
+    <!-- Fixed & Immovable 260px Sidebar (#0F172A) -->
+    <aside v-if="!activeQuiz" class="w-[260px] h-full bg-[#0F172A] text-slate-300 flex flex-col border-r border-slate-800 shrink-0 select-none">
+      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+        <AQBrandMark variant="dark" size="md" />
         <div class="overflow-hidden">
-          <span class="text-base font-bold text-white block truncate">Student Portal</span>
-          <span class="text-xs text-teal-400 font-medium truncate block">PTUT Enrolled</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-base font-extrabold text-white tracking-tight">AutoQuiz</span>
+            <span class="text-xs font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Student</span>
+          </div>
+          <span class="text-xs text-slate-400 font-medium truncate block">PTUT Portal</span>
         </div>
       </div>
 
-      <!-- Navigation Links (Scrollable if screen is very short, but sidebar stays anchored) -->
-      <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+      <!-- Navigation Links (260px expanded shell) -->
+      <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
         <button
           @click="currentTab = 'overview'"
-          :class="currentTab === 'overview' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors text-left"
+          :class="currentTab === 'overview' ? 'bg-emerald-500/10 text-emerald-400 font-semibold border-l-2 border-emerald-500' : 'text-slate-400 hover:text-white hover:bg-slate-800/60 font-medium'"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm transition-colors text-left"
         >
           <span>📊</span>
           <span class="truncate">Overview & Analytics</span>
@@ -23,8 +26,8 @@
 
         <button
           @click="currentTab = 'assessments'"
-          :class="currentTab === 'assessments' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors text-left"
+          :class="currentTab === 'assessments' ? 'bg-emerald-500/10 text-emerald-400 font-semibold border-l-2 border-emerald-500' : 'text-slate-400 hover:text-white hover:bg-slate-800/60 font-medium'"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm transition-colors text-left"
         >
           <span>📝</span>
           <span class="truncate">Assessments & Quizzes</span>
@@ -32,8 +35,8 @@
 
         <button
           @click="currentTab = 'status'"
-          :class="currentTab === 'status' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors text-left"
+          :class="currentTab === 'status' ? 'bg-emerald-500/10 text-emerald-400 font-semibold border-l-2 border-emerald-500' : 'text-slate-400 hover:text-white hover:bg-slate-800/60 font-medium'"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm transition-colors text-left"
         >
           <span>📋</span>
           <span class="truncate">Status & Audit Logs</span>
@@ -41,8 +44,8 @@
 
         <button
           @click="currentTab = 'results'"
-          :class="currentTab === 'results' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors text-left"
+          :class="currentTab === 'results' ? 'bg-emerald-500/10 text-emerald-400 font-semibold border-l-2 border-emerald-500' : 'text-slate-400 hover:text-white hover:bg-slate-800/60 font-medium'"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm transition-colors text-left"
         >
           <span>🎓</span>
           <span class="truncate">Result & Grades</span>
@@ -50,8 +53,8 @@
 
         <button
           @click="currentTab = 'notifications'"
-          :class="currentTab === 'notifications' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'"
-          class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm transition-colors text-left"
+          :class="currentTab === 'notifications' ? 'bg-emerald-500/10 text-emerald-400 font-semibold border-l-2 border-emerald-500' : 'text-slate-400 hover:text-white hover:bg-slate-800/60 font-medium'"
+          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm transition-colors text-left"
         >
           <div class="flex items-center gap-3 truncate">
             <span>🔔</span>
@@ -64,8 +67,8 @@
 
         <button
           @click="currentTab = 'profile'"
-          :class="currentTab === 'profile' ? 'bg-teal-500/10 text-teal-400 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800 font-medium'"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors text-left"
+          :class="currentTab === 'profile' ? 'bg-emerald-500/10 text-emerald-400 font-semibold border-l-2 border-emerald-500' : 'text-slate-400 hover:text-white hover:bg-slate-800/60 font-medium'"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm transition-colors text-left"
         >
           <span>👤</span>
           <span class="truncate">Profile & Account</span>
@@ -73,240 +76,201 @@
       </nav>
 
       <!-- Sidebar Footer (Profile Info & Logout) -->
-      <div class="p-4 border-t border-slate-800 space-y-3 shrink-0">
-        <button @click="currentTab = 'profile'" class="w-full flex items-center gap-3 px-2 py-1.5 rounded-xl hover:bg-slate-800/60 transition-colors text-left">
-          <div class="w-9 h-9 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+      <div class="p-4 border-t border-slate-800 space-y-2.5 shrink-0">
+        <button @click="currentTab = 'profile'" class="w-full flex items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-slate-800/60 transition-colors text-left">
+          <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
             ST
           </div>
           <div class="overflow-hidden">
-            <div class="text-sm font-bold text-white truncate">{{ user.name }}</div>
+            <div class="text-sm font-semibold text-white truncate">{{ user.name }}</div>
             <div class="text-xs text-slate-400 truncate">{{ user.rollNo }}</div>
           </div>
         </button>
-        <router-link to="/login" class="flex items-center justify-center gap-2 w-full py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-semibold rounded-xl text-xs transition-colors">
+        <router-link to="/login" class="flex items-center justify-center gap-2 w-full py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-semibold rounded-lg text-xs transition-colors">
           🚪 Sign Out
         </router-link>
       </div>
     </aside>
 
-    <!-- Scrollable Main Content Area (Sidebar remains fixed on the left) -->
-    <main v-if="!activeQuiz" class="flex-1 h-full overflow-y-auto p-8">
-      <!-- Top Header -->
-      <header class="flex items-center justify-between bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-8">
-        <div>
-          <h1 class="text-2xl font-extrabold text-slate-900">{{ tabTitle }}</h1>
-          <p class="text-sm text-slate-500">Punjab Tianjin University of Technology • Computer Science Dept.</p>
+    <!-- Scrollable Main Content Area -->
+    <main v-if="!activeQuiz" class="flex-1 h-full overflow-y-auto">
+      <!-- 64px Fixed Sticky Top Header (#FFFFFF surface, 1px solid #E2E8F0) -->
+      <header class="sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-6 sm:px-8 flex items-center justify-between shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center text-xs text-slate-500 gap-1.5">
+            <span>Student</span>
+            <span>/</span>
+            <span class="font-semibold text-slate-900">{{ tabTitle }}</span>
+          </div>
         </div>
         <div class="flex items-center gap-3">
-          <button @click="currentTab = 'notifications'" class="relative p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors">
+          <button @click="currentTab = 'notifications'" class="relative p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors">
             <span>🔔</span>
-            <span v-if="unreadCount > 0" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+            <span v-if="unreadCount > 0" class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
               {{ unreadCount }}
             </span>
           </button>
-          <span class="px-3.5 py-1.5 bg-teal-50 text-teal-700 text-xs font-semibold rounded-full border border-teal-200">
+          <span class="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded-full border border-emerald-200/60">
             Fall 2026 Semester
           </span>
+          <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+            ST
+          </div>
         </div>
       </header>
 
-      <!-- TAB 1: OVERVIEW & ANALYTICS -->
-      <div v-if="currentTab === 'overview'" class="space-y-8">
-        <!-- Two Visual Graphs Side-by-Side: Bar Graph (Recent Performance) + Coloured Line Graph (Completion Rate) -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Main Bento Canvas (Max Width 1440px, Gutter 24px) -->
+      <div class="max-w-[1440px] mx-auto p-6 lg:p-8 space-y-6">
+        <!-- Title & Subtitle Section -->
+        <div>
+          <h2 class="text-[22px] leading-[28px] font-bold tracking-[-0.02em] text-[#0F172A]">{{ tabTitle }}</h2>
+          <p class="text-[14px] leading-[20px] text-slate-500">Punjab Tianjin University of Technology • Computer Science Dept.</p>
+        </div>
 
-          <!-- 1. Recent Performance (BAR GRAPH) -->
-          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="text-lg font-bold text-slate-900">Recent Performance (Scores)</h3>
-                <p class="text-xs text-slate-500">Assessment evaluation scores (%)</p>
-              </div>
-              <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 font-bold text-xs rounded-lg border border-indigo-200">
-                Bar Graph
-              </span>
-            </div>
-
-            <!-- SVG Bar Graph -->
-            <div class="relative bg-slate-50/60 rounded-xl p-3 border border-slate-100">
-              <svg viewBox="0 0 450 200" class="w-full h-56 overflow-visible select-none">
-                <defs>
-                  <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#4f46e5" />
-                    <stop offset="100%" stop-color="#818cf8" />
-                  </linearGradient>
-                </defs>
-
-                <!-- Gridlines -->
-                <line x1="40" y1="20" x2="430" y2="20" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
-                <text x="32" y="23" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">100%</text>
-
-                <line x1="40" y1="60" x2="430" y2="60" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
-                <text x="32" y="63" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">75%</text>
-
-                <line x1="40" y1="100" x2="430" y2="100" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
-                <text x="32" y="103" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">50%</text>
-
-                <line x1="40" y1="140" x2="430" y2="140" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
-                <text x="32" y="143" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">25%</text>
-
-                <line x1="40" y1="160" x2="430" y2="160" stroke="#cbd5e1" stroke-width="1.5" />
-                <text x="32" y="163" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">0%</text>
-
-                <!-- Bars -->
-                <g v-for="(bar, idx) in barData" :key="'bg-bar-' + idx">
-                  <!-- Background Track -->
-                  <rect :x="bar.x" y="20" :width="bar.w" height="140" fill="#f1f5f9" rx="6" />
-                  <!-- Filled Bar -->
-                  <rect
-                    :x="bar.x"
-                    :y="bar.y"
-                    :width="bar.w"
-                    :height="bar.h"
-                    fill="url(#barGrad)"
-                    rx="6"
-                    class="transition-all duration-300 hover:opacity-90"
-                  />
-                  <!-- Score Label on Top -->
-                  <text :x="bar.cx" :y="bar.y - 6" text-anchor="middle" class="text-[11px] font-extrabold fill-indigo-700 font-mono">
-                    {{ bar.percentage }}%
-                  </text>
-                  <!-- X-Axis Course Label -->
-                  <text :x="bar.cx" y="178" text-anchor="middle" class="text-xs font-bold fill-slate-800">
-                    {{ bar.courseCode }}
-                  </text>
-                  <text :x="bar.cx" y="192" text-anchor="middle" class="text-[10px] fill-slate-400">
-                    {{ bar.title }}
-                  </text>
-                </g>
-              </svg>
-            </div>
-
-            <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
-              <span class="flex items-center gap-1.5">
-                <span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span>
-                <span>Indigo Bars: Final Assessment Scores</span>
-              </span>
-              <span class="font-mono text-slate-700 font-bold">Average: {{ overallAverage }}%</span>
-            </div>
+        <!-- TAB 1: OVERVIEW & ANALYTICS -->
+        <div v-if="currentTab === 'overview'" class="space-y-6">
+          <!-- 4-Column Top KPI Stat Row (with bold tabular-nums & micro sparkline charts) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <KpiSparkCard
+              label="Overall Average"
+              :value="`${overallAverage}%`"
+              subtext="Across completed exams"
+              trend="+4.2% cohort"
+              trendType="up"
+              color="#4F46E5"
+              :sparkline="[72, 75, 80, 78, 85, 82, 88]"
+            />
+            <KpiSparkCard
+              label="Completion Rate"
+              :value="`${completionRate}%`"
+              subtext="3 of 4 assigned modules"
+              trend="On Track"
+              trendType="up"
+              color="#10B981"
+              :sparkline="[25, 40, 50, 60, 70, 75]"
+            />
+            <KpiSparkCard
+              label="Pending Attempts"
+              :value="pendingCount"
+              subtext="Active quizzes ready"
+              trend="1 Due Soon"
+              trendType="warning"
+              color="#F59E0B"
+              :sparkline="[3, 2, 2, 1, 1, 1]"
+            />
+            <KpiSparkCard
+              label="Academic Standing"
+              value="3.68"
+              subtext="Top 10% in batch (CGPA)"
+              trend="Grade A"
+              trendType="up"
+              color="#10B981"
+              :sparkline="[3.2, 3.4, 3.5, 3.6, 3.65, 3.68]"
+            />
           </div>
 
-          <!-- 2. Completion Rate (COLOURED LINE GRAPH) -->
-          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="text-lg font-bold text-slate-900">Completion Rate Progress</h3>
-                <p class="text-xs text-slate-500">Cumulative quiz attempt trajectory over weeks</p>
-              </div>
-              <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-bold text-xs rounded-lg border border-emerald-200">
-                Coloured Line
-              </span>
-            </div>
-
-            <!-- SVG Coloured Line Graph -->
-            <div class="relative bg-slate-50/60 rounded-xl p-3 border border-slate-100">
-              <svg viewBox="0 0 450 200" class="w-full h-56 overflow-visible select-none">
-                <defs>
-                  <linearGradient id="lineAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#059669" stop-opacity="0.30" />
-                    <stop offset="100%" stop-color="#059669" stop-opacity="0.0" />
-                  </linearGradient>
-                </defs>
-
-                <!-- Gridlines -->
-                <line x1="40" y1="20" x2="430" y2="20" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
-                <text x="32" y="23" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">100%</text>
-
-                <line x1="40" y1="60" x2="430" y2="60" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
-                <text x="32" y="63" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">75%</text>
-
-                <line x1="40" y1="100" x2="430" y2="100" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
-                <text x="32" y="103" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">50%</text>
-
-                <line x1="40" y1="140" x2="430" y2="140" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1" />
-                <text x="32" y="143" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">25%</text>
-
-                <line x1="40" y1="160" x2="430" y2="160" stroke="#cbd5e1" stroke-width="1.5" />
-                <text x="32" y="163" text-anchor="end" class="text-[10px] fill-slate-400 font-mono">0%</text>
-
-                <!-- Gradient Area Under Coloured Line -->
-                <path :d="lineAreaData" fill="url(#lineAreaGrad)" />
-
-                <!-- Coloured Line Curve (Emerald / Teal Line) -->
-                <polyline
-                  :points="linePointsData"
-                  fill="none"
-                  stroke="#059669"
-                  stroke-width="3.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+          <!-- 8/4 Asymmetric Bento Grid: Primary Analytics (8-Col) + Secondary Panel (4-Col) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- 8-Column Primary Analytics Area (Line / Bar Charts) -->
+            <div class="lg:col-span-8 space-y-6">
+              <!-- Graph 1: Score Distributions (Vertical Bar Chart) -->
+              <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="text-[16px] leading-[24px] font-semibold tracking-[-0.01em] text-[#0F172A]">Recent Performance (Course Scores)</h3>
+                    <p class="text-xs text-slate-500">Subject-wise assessment evaluation scores</p>
+                  </div>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+                    Bar Chart
+                  </span>
+                </div>
+                <BarChart
+                  :items="studentCourseScoresComputed"
+                  primaryColor="#4F46E5"
+                  secondaryColor="#818CF8"
+                  valueSuffix="%"
                 />
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+                  <span class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span>
+                    <span>Indigo Bars: 4px rounded top caps</span>
+                  </span>
+                  <span class="font-mono font-bold text-slate-800">Average: {{ overallAverage }}%</span>
+                </div>
+              </div>
 
-                <!-- Coloured Data Point Nodes -->
-                <g v-for="(node, idx) in lineNodes" :key="'node-' + idx">
-                  <circle
-                    :cx="node.x"
-                    :cy="node.y"
-                    r="6"
-                    fill="#ffffff"
-                    stroke="#059669"
-                    stroke-width="3"
-                    class="shadow-md"
-                  />
-                  <!-- Inner dot -->
-                  <circle :cx="node.x" :cy="node.y" r="2.5" fill="#059669" />
-                  <!-- Rate Tag on Top -->
-                  <text :x="node.x" :y="node.y - 10" text-anchor="middle" class="text-[11px] font-extrabold fill-emerald-700 font-mono">
-                    {{ node.rate }}%
-                  </text>
-                  <!-- X-Axis Milestone Label -->
-                  <text :x="node.x" y="178" text-anchor="middle" class="text-xs font-bold fill-slate-800">
-                    {{ node.label }}
-                  </text>
-                  <text :x="node.x" y="192" text-anchor="middle" class="text-[10px] fill-slate-400">
-                    {{ node.sub }}
-                  </text>
-                </g>
-              </svg>
+              <!-- Graph 2: Smooth Monotone Score Trajectory vs Cohort Benchmark (Line & Area Graph) -->
+              <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="text-[16px] leading-[24px] font-semibold tracking-[-0.01em] text-[#0F172A]">Semester Score Trajectory vs Class Average</h3>
+                    <p class="text-xs text-slate-500">Smooth monotone curve (2.5px stroke) with 20% vertical gradient fill</p>
+                  </div>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                    Line & Area Graph
+                  </span>
+                </div>
+                <LineAreaChart
+                  :items="studentTrajectoryComputed"
+                  :secondarySeries="cohortBenchmarkComputed"
+                  lineColor="#10B981"
+                  valueSuffix="%"
+                />
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+                  <span class="flex items-center gap-3">
+                    <span class="flex items-center gap-1.5">
+                      <span class="w-4 h-1 rounded bg-emerald-500 inline-block"></span>
+                      <span>Personal Trajectory</span>
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                      <span class="w-4 h-0.5 border-t border-dashed border-slate-400 inline-block"></span>
+                      <span>Cohort Average</span>
+                    </span>
+                  </span>
+                  <span class="font-mono font-bold text-emerald-700">Latest: 92%</span>
+                </div>
+              </div>
             </div>
 
-            <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
-              <span class="flex items-center gap-1.5">
-                <span class="w-4 h-1 rounded bg-emerald-600 inline-block"></span>
-                <span>Emerald Line: Trajectory Towards Completion</span>
-              </span>
-              <span class="font-mono text-emerald-700 font-bold">Current: {{ completionRate }}%</span>
+            <!-- 4-Column Secondary Panel (Donut Breakdown & Topic Mastery Heatmap) -->
+            <div class="lg:col-span-4 space-y-6">
+              <!-- Graph 3: Syllabus Mastery & Exam Status (Donut & Circle Diagram) -->
+              <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="text-[16px] leading-[24px] font-semibold tracking-[-0.01em] text-[#0F172A]">Exam Status Ratio</h3>
+                    <p class="text-xs text-slate-500">65% hollow center radial ring</p>
+                  </div>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                    Donut Ring
+                  </span>
+                </div>
+                <DonutProgressRing
+                  :segments="syllabusSegmentsComputed"
+                  centerValue="75%"
+                  centerLabel="Completed"
+                />
+              </div>
+
+              <!-- Graph 4: Topic Mastery Matrix (Bloom's Taxonomy Heatmap) -->
+              <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="text-[16px] leading-[24px] font-semibold tracking-[-0.01em] text-[#0F172A]">Cognitive Mastery</h3>
+                    <p class="text-xs text-slate-500">4-step Emerald intensity heatmap</p>
+                  </div>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                    Heatmap
+                  </span>
+                </div>
+                <TopicHeatmap
+                  :matrix="cognitiveMatrixComputed"
+                  accent="emerald"
+                />
+              </div>
             </div>
           </div>
         </div>
-
-        <!-- Quick Summary Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-2">
-            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Overall Average</div>
-            <div class="text-3xl font-extrabold text-indigo-600 font-mono">{{ overallAverage }}%</div>
-            <p class="text-xs text-slate-500">Calculated across 3 completed exams</p>
-          </div>
-
-          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-2">
-            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Completion Rate</div>
-            <div class="text-3xl font-extrabold text-emerald-600 font-mono">{{ completionRate }}%</div>
-            <p class="text-xs text-slate-500">3 of 4 assigned modules submitted</p>
-          </div>
-
-          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-2">
-            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pending Attempts</div>
-            <div class="text-3xl font-extrabold text-amber-500 font-mono">{{ pendingCount }}</div>
-            <p class="text-xs text-slate-500">Active quizzes ready to attempt</p>
-          </div>
-
-          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-2">
-            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Academic Standing</div>
-            <div class="text-3xl font-extrabold text-teal-600 font-mono">Good</div>
-            <p class="text-xs text-slate-500">CGPA: 3.68 (Top 10% in batch)</p>
-          </div>
-        </div>
-      </div>
 
       <!-- TAB 2: ASSESSMENTS & QUIZZES -->
       <div v-if="currentTab === 'assessments'" class="space-y-6">
@@ -320,7 +284,7 @@
                 <span class="px-2.5 py-1 bg-teal-50 text-teal-700 font-mono font-bold text-xs rounded-lg border border-teal-200">
                   {{ quiz.courseCode }}
                 </span>
-                <span :class="quiz.status === 'Available' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200'" class="px-2.5 py-0.5 text-xs font-semibold rounded-full border">
+                <span :class="quiz.status === 'Available' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : quiz.status === 'Upcoming' ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-slate-100 text-slate-600 border-slate-200'" class="px-2.5 py-0.5 text-xs font-semibold rounded-full border">
                   {{ quiz.status }}
                 </span>
               </div>
@@ -341,11 +305,24 @@
                 </div>
               </div>
             </div>
-            <div class="pt-5 mt-4 border-t border-slate-100 flex items-center justify-between">
-              <span class="text-xs text-slate-400">Due: {{ quiz.dueDate }}</span>
-              <button @click="startQuiz(quiz)" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl transition-colors shadow-sm">
+            <div class="pt-5 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="text-xs text-slate-400">
+                <span v-if="quiz.status === 'Upcoming' && quiz.scheduledAt" class="text-sky-700 font-semibold block">Starts: {{ quiz.scheduledAt }}</span>
+                <span>Due: {{ quiz.dueDate }}</span>
+              </div>
+              <button
+                v-if="quiz.status !== 'Upcoming'"
+                @click="startQuiz(quiz)"
+                class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl transition-colors shadow-sm"
+              >
                 Start Quiz →
               </button>
+              <span
+                v-else
+                class="px-3.5 py-2 bg-sky-50 text-sky-700 border border-sky-200 font-bold text-xs rounded-xl"
+              >
+                Upcoming
+              </span>
             </div>
           </div>
         </div>
@@ -623,6 +600,7 @@
           </div>
         </div>
       </div>
+      </div>
     </main>
 
     <!-- LIVE QUIZ RUNNER (v-if="activeQuiz") -->
@@ -695,6 +673,113 @@
       </footer>
     </div>
 
+    <!-- PRE-QUIZ INSTRUCTIONS MODAL -->
+    <div
+      v-if="showQuizInstructions && pendingQuiz"
+      class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+    >
+      <div class="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden font-inter my-8">
+        <!-- Header -->
+        <div class="bg-[#0F172A] p-6 text-white flex items-center justify-between border-b border-slate-800">
+          <div class="flex items-center gap-3">
+            <AQBrandMark variant="dark" size="sm" />
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold tracking-wide border border-emerald-500/30">
+                  {{ pendingQuiz.courseCode || 'ASSESSMENT' }}
+                </span>
+                <span class="text-xs text-slate-400 font-medium">Pre-Quiz Instructions</span>
+              </div>
+              <h3 class="text-lg font-bold text-white mt-1 font-jakarta">{{ pendingQuiz.title }}</h3>
+            </div>
+          </div>
+          <button
+            @click="cancelQuizStart"
+            class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition-colors"
+            title="Cancel"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Key Meta Bar (Duration, Questions, Total Marks) -->
+        <div class="grid grid-cols-3 divide-x divide-slate-100 bg-slate-50 border-b border-slate-200 py-3.5 px-4 text-center">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Time Allowed</div>
+            <div class="text-base font-bold text-slate-800 font-mono mt-0.5">⏱ {{ pendingQuiz.durationMinutes }} Mins</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Total Questions</div>
+            <div class="text-base font-bold text-slate-800 mt-0.5">📝 {{ pendingQuiz.questionCount }} MCQs</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Total Score</div>
+            <div class="text-base font-bold text-emerald-600 mt-0.5">🎯 {{ pendingQuiz.totalMarks }} Pts</div>
+          </div>
+        </div>
+
+        <!-- Instructions Content -->
+        <div class="p-6 space-y-4 max-h-[60vh] overflow-y-auto">
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Important Assessment Guidelines</h4>
+
+            <!-- Time instruction -->
+            <div class="flex items-start gap-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/70 text-amber-900 text-xs">
+              <span class="text-base shrink-0">⏳</span>
+              <div>
+                <strong class="font-semibold text-amber-950 block">Continuous Countdown Timer:</strong>
+                The {{ pendingQuiz.durationMinutes }}-minute timer starts immediately after clicking <strong>"I am ready"</strong>. The timer runs continuously in real time and will automatically submit your quiz when time runs out.
+              </div>
+            </div>
+
+            <!-- Navigation instruction -->
+            <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs">
+              <span class="text-base shrink-0">🧭</span>
+              <div>
+                <strong class="font-semibold text-slate-900 block">Question Navigation:</strong>
+                You can freely navigate forward and backward between questions using the "Next →" and "← Previous" controls. Answers can be changed anytime before clicking "Submit Quiz".
+              </div>
+            </div>
+
+            <!-- Anti-cheat / Audit instruction -->
+            <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs">
+              <span class="text-base shrink-0">🛡️</span>
+              <div>
+                <strong class="font-semibold text-slate-900 block">Academic Integrity & Audit Trail:</strong>
+                Each response and event is timestamped and cryptographically logged for audit verification. Please maintain a stable connection and do not close or reload the browser tab.
+              </div>
+            </div>
+
+            <!-- Submission instruction -->
+            <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs">
+              <span class="text-base shrink-0">✅</span>
+              <div>
+                <strong class="font-semibold text-slate-900 block">Evaluation & Submission:</strong>
+                Click "Submit Quiz" on the final question when you are finished. Your attempt will be immediately recorded and logged under your Status tab.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Actions with "I am ready" Button -->
+        <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+          <button
+            @click="cancelQuizStart"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            @click="confirmStartQuiz"
+            class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
+          >
+            <span>I am ready</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- RESULT DETAIL MODAL -->
     <ResultDetailModal
       v-if="selectedResultModal"
@@ -706,15 +791,53 @@
 
 <script>
 import ResultDetailModal from '../../components/ResultDetailModal.vue';
+import AQBrandMark from '../../components/AQBrandMark.vue';
+import KpiSparkCard from '../../components/charts/KpiSparkCard.vue';
+import BarChart from '../../components/charts/BarChart.vue';
+import LineAreaChart from '../../components/charts/LineAreaChart.vue';
+import DonutProgressRing from '../../components/charts/DonutProgressRing.vue';
+import TopicHeatmap from '../../components/charts/TopicHeatmap.vue';
+import { apiFetch } from '../../lib/api.js';
 
 export default {
   name: 'SDashboard',
   components: {
-    ResultDetailModal
+    ResultDetailModal,
+    AQBrandMark,
+    KpiSparkCard,
+    BarChart,
+    LineAreaChart,
+    DonutProgressRing,
+    TopicHeatmap
   },
   data() {
     return {
       currentTab: 'overview',
+      studentCourseScores: [
+        { label: 'CS-401', value: 85, sub: 'Operating Systems' },
+        { label: 'CS-402', value: 92, sub: 'Web App Dev' },
+        { label: 'CS-403', value: 78, sub: 'Database Sys' },
+        { label: 'SE-301', value: 88, sub: 'Software Arch' }
+      ],
+      studentTrajectory: [
+        { label: 'Wk 1', value: 74, sub: 'Quiz 1' },
+        { label: 'Wk 3', value: 82, sub: 'Midterm 1' },
+        { label: 'Wk 5', value: 88, sub: 'Quiz 2' },
+        { label: 'Wk 7', value: 85, sub: 'Midterm 2' },
+        { label: 'Wk 9', value: 92, sub: 'AI Assessment' }
+      ],
+      cohortBenchmark: [70, 75, 78, 80, 81],
+      syllabusSegments: [
+        { label: 'Passed', value: 75, color: '#10B981' },
+        { label: 'In Progress', value: 15, color: '#4F46E5' },
+        { label: 'Needs Review', value: 10, color: '#F59E0B' }
+      ],
+      cognitiveMatrix: [
+        { topic: 'Algorithms', scores: [92, 85, 78, 88] },
+        { topic: 'Data Structs', scores: [88, 90, 82, 74] },
+        { topic: 'Databases', scores: [95, 84, 89, 91] },
+        { topic: 'OS & Concurr.', scores: [80, 72, 68, 64] }
+      ],
       user: {
         name: 'Ahmed Khan',
         email: 'ahmed.k22@ptut.edu.pk',
@@ -725,6 +848,8 @@ export default {
       },
       selectedResultModal: null,
       activeQuiz: null,
+      showQuizInstructions: false,
+      pendingQuiz: null,
       currentQuestionIndex: 0,
       quizSecondsLeft: 600,
       timerInterval: null,
@@ -1079,6 +1204,60 @@ export default {
       const nodes = this.lineNodes;
       if (!nodes.length) return '';
       return `M ${nodes[0].x},160 ` + nodes.map(m => `L ${m.x},${m.y}`).join(' ') + ` L ${nodes[nodes.length - 1].x},160 Z`;
+    },
+    // Dynamic student course scores derived from finalResults (connects Results → Overview charts)
+    studentCourseScoresComputed() {
+      if (!this.finalResults.length) return [];
+      return this.finalResults.map(r => ({
+        label: r.courseCode,
+        value: r.percentage,
+        sub: r.courseName
+      }));
+    },
+    // Dynamic score trajectory derived from graded attempts (connects Status → Overview line chart)
+    studentTrajectoryComputed() {
+      const graded = this.attemptHistory
+        .filter(a => a.status === 'Graded' && a.score !== null)
+        .sort((a, b) => new Date(a.submittedAt) - new Date(b.submittedAt))
+        .slice(-6); // last 6 attempts
+      if (!graded.length) return this.studentTrajectory; // fallback to static
+      return graded.map((a, idx) => ({
+        label: `Wk ${idx + 1}`,
+        value: a.score,
+        sub: a.quizTitle
+      }));
+    },
+    // Cohort benchmark derived from attempt scores
+    cohortBenchmarkComputed() {
+      const graded = this.attemptHistory.filter(a => a.status === 'Graded' && a.score !== null);
+      if (!graded.length) return this.cohortBenchmark;
+      const avg = graded.reduce((s, a) => s + a.score, 0) / graded.length;
+      // Smooth progression toward average
+      return graded.map((_, idx) => Math.round(avg - 5 + idx * 1.5));
+    },
+    // Syllabus segments from completion rate
+    syllabusSegmentsComputed() {
+      const completed = Math.max(0, this.attemptHistory.filter(a => a.status === 'Graded').length);
+      const inProgress = Math.max(0, this.attemptHistory.filter(a => a.status === 'Under Review').length);
+      const pending = Math.max(0, this.assessments.filter(a => a.status === 'Available').length);
+      const total = completed + inProgress + pending || 1;
+      return [
+        { label: 'Completed', value: Math.round((completed / total) * 100), color: '#10B981' },
+        { label: 'In Progress', value: Math.round((inProgress / total) * 100), color: '#4F46E5' },
+        { label: 'Pending', value: Math.round((pending / total) * 100), color: '#F59E0B' }
+      ];
+    },
+    // Cognitive matrix from finalResults topics (simplified)
+    cognitiveMatrixComputed() {
+      if (!this.finalResults.length) return this.cognitiveMatrix;
+      // Map results to cognitive areas
+      const map = {
+        'CS-304': { topic: 'Databases', scores: [95, 84, 89, 91] },
+        'CS-301': { topic: 'Data Structs', scores: [88, 90, 82, 74] },
+        'SE-402': { topic: 'Algorithms', scores: [92, 85, 78, 88] },
+        'CS-306': { topic: 'OS & Concurr.', scores: [80, 72, 68, 64] }
+      };
+      return this.finalResults.map(r => map[r.courseCode] || { topic: r.courseCode, scores: [r.percentage, r.percentage, r.percentage, r.percentage] });
     }
   },
   methods: {
@@ -1095,11 +1274,31 @@ export default {
       }
     },
     startQuiz(quiz) {
-      this.activeQuiz = quiz;
+      this.pendingQuiz = quiz;
+      this.showQuizInstructions = true;
+    },
+    confirmStartQuiz() {
+      this.activeQuiz = this.pendingQuiz;
+      if (Array.isArray(this.activeQuiz?.questions) && this.activeQuiz.questions.length > 0) {
+        this.activeQuestions = this.activeQuiz.questions.map((q, idx) => ({
+          id: q.id || idx + 1,
+          text: q.text || q.question || '',
+          options: Array.isArray(q.options) && q.options.length > 0 ? q.options : ['True', 'False'],
+          correctAnswer: q.correctAnswer ?? q.correct_answer ?? '',
+          type: q.type || 'mcq',
+          points: Number(q.points) || 1
+        }));
+      }
+      this.showQuizInstructions = false;
+      this.pendingQuiz = null;
       this.currentQuestionIndex = 0;
-      this.quizSecondsLeft = quiz.durationMinutes * 60;
+      this.quizSecondsLeft = (this.activeQuiz.durationMinutes || 30) * 60;
       this.studentAnswers = {};
       this.startTimer();
+    },
+    cancelQuizStart() {
+      this.showQuizInstructions = false;
+      this.pendingQuiz = null;
     },
     startTimer() {
       clearInterval(this.timerInterval);
@@ -1129,22 +1328,51 @@ export default {
         this.currentQuestionIndex--;
       }
     },
-    submitQuiz() {
+    async submitQuiz() {
       clearInterval(this.timerInterval);
+      const quizSnapshot = this.activeQuiz;
+      const answersSnapshot = { ...this.studentAnswers };
+      const questionsSnapshot = [...(this.activeQuestions || [])];
+
+      let savedStatus = 'Under Review';
+      let savedScore = null;
+      try {
+        const res = await apiFetch('/submissions', {
+          method: 'POST',
+          body: JSON.stringify({
+            assessmentId: quizSnapshot.id,
+            assessmentTitle: quizSnapshot.title,
+            courseCode: quizSnapshot.courseCode,
+            answers: answersSnapshot,
+            questions: questionsSnapshot,
+            totalMarks: quizSnapshot.totalMarks || questionsSnapshot.length
+          })
+        });
+        if (res?.submission) {
+          savedStatus = res.submission.status || 'Under Review';
+          savedScore = res.submission.score ?? null;
+        }
+      } catch {
+        // Fallback to local state if unauthenticated
+      }
+
       alert('Quiz submitted successfully! Your attempt has been recorded with audit verification.');
       const now = new Date();
       const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '-');
 
+      // Add to attempt history
       this.attemptHistory.unshift({
         id: Date.now(),
-        quizTitle: this.activeQuiz.title,
-        courseCode: this.activeQuiz.courseCode,
+        quizTitle: quizSnapshot.title,
+        courseCode: quizSnapshot.courseCode,
         submittedAt: `Today ${timeStr}`,
-        status: 'Under Review',
-        score: null,
+        status: savedStatus,
+        score: savedScore,
         resultId: null
       });
 
+      // Add audit log
       this.auditLogs.unshift({
         id: Date.now(),
         icon: '🔒',
@@ -1155,6 +1383,40 @@ export default {
         status: 'Hash Verified'
       });
 
+      // If graded immediately (AI auto-graded), also add to finalResults
+      if (savedStatus === 'Graded' && savedScore !== null) {
+        const newResultId = this.finalResults.length + 1;
+        this.attemptHistory[0].resultId = newResultId; // link attempt to result
+        this.finalResults.unshift({
+          id: newResultId,
+          title: quizSnapshot.title,
+          courseCode: quizSnapshot.courseCode,
+          courseName: this.assessments.find(a => a.id === quizSnapshot.id)?.description?.split(' — ')[0] || 'Course',
+          teacher: 'AI Auto-Grader',
+          obtainedMarks: Math.round((savedScore / 100) * (quizSnapshot.totalMarks || questionsSnapshot.length)),
+          totalMarks: quizSnapshot.totalMarks || questionsSnapshot.length,
+          percentage: savedScore,
+          grade: savedScore >= 90 ? 'A' : savedScore >= 80 ? 'B+' : savedScore >= 70 ? 'B' : savedScore >= 60 ? 'C' : 'F',
+          releasedOn: dateStr,
+          feedback: 'AI-generated evaluation completed.',
+          settings: {
+            resultReleased: true,
+            feedbackReleased: true,
+            questionReviewEnabled: true,
+            answerKeyReleased: true
+          },
+          gradingBreakdown: questionsSnapshot.map((q, idx) => ({
+            item: `Question ${idx + 1}`,
+            marks: `${answersSnapshot[idx] !== undefined ? '1' : '0'} / 1`
+          })),
+          questions: questionsSnapshot.map((q, idx) => ({
+            text: q.text,
+            studentAnswer: q.options?.[answersSnapshot[idx]] || answersSnapshot[idx] || '—',
+            correctAnswer: q.correctAnswer || '—'
+          }))
+        });
+      }
+
       this.activeQuiz = null;
       this.currentTab = 'status';
     },
@@ -1163,6 +1425,126 @@ export default {
         clearInterval(this.timerInterval);
         this.activeQuiz = null;
       }
+    }
+  },
+  async mounted() {
+    try {
+      const storedAsm = JSON.parse(localStorage.getItem('autoquiz_student_assessments') || '[]');
+      if (Array.isArray(storedAsm) && storedAsm.length > 0) {
+        const existingIds = new Set(this.assessments.map(a => a.id));
+        const newItems = storedAsm.filter(a => !existingIds.has(a.id));
+        if (newItems.length > 0) {
+          this.assessments = [...newItems, ...this.assessments];
+        }
+      }
+      const storedNotifs = JSON.parse(localStorage.getItem('autoquiz_student_notifications') || '[]');
+      if (Array.isArray(storedNotifs) && storedNotifs.length > 0) {
+        const existingNotifIds = new Set(this.notifications.map(n => n.id));
+        const newNotifs = storedNotifs.filter(n => !existingNotifIds.has(n.id));
+        if (newNotifs.length > 0) {
+          this.notifications = [...newNotifs, ...this.notifications];
+        }
+      }
+    } catch (e) {
+      console.error('Failed loading published assessments/notifications', e);
+    }
+
+    // Hydrate real assessments, notifications, and submissions from Supabase via backend API
+    try {
+      const [asmRes, notifRes, subRes] = await Promise.all([
+        apiFetch('/assessments?status=Live,Published,Scheduled'),
+        apiFetch('/notifications'),
+        apiFetch('/submissions')
+      ]);
+
+      if (Array.isArray(asmRes?.assessments) && asmRes.assessments.length > 0) {
+        const existingIds = new Set(this.assessments.map(a => a.id));
+        const remoteAsms = asmRes.assessments
+          .filter(a => !existingIds.has(a.id))
+          .map(a => ({
+            id: a.id,
+            courseCode: a.course_code,
+            title: a.title,
+            description: `${a.course_name} — ${a.type} (${a.questions_count} questions, ${a.total_marks} marks)`,
+            questionCount: a.questions_count,
+            durationMinutes: a.duration_minutes || 30,
+            totalMarks: a.total_marks,
+            dueDate: a.deadline,
+            scheduledAt: a.scheduled_at,
+            status: a.status === 'Scheduled' ? 'Upcoming' : 'Available',
+            questions: a.questions || []
+          }));
+        if (remoteAsms.length > 0) {
+          this.assessments = [...remoteAsms, ...this.assessments];
+        }
+      }
+
+      if (Array.isArray(notifRes?.notifications) && notifRes.notifications.length > 0) {
+        const existingNotifIds = new Set(this.notifications.map(n => n.id));
+        const remoteNotifs = notifRes.notifications
+          .filter(n => !existingNotifIds.has(n.id))
+          .map(n => ({
+            id: n.id,
+            icon: n.icon || '📢',
+            title: n.title,
+            message: n.message,
+            time: new Date(n.created_at).toLocaleString(),
+            category: n.category || 'Quizzes',
+            priority: n.priority || 'Normal',
+            courseCode: n.course_code,
+            read: Boolean(n.is_read)
+          }));
+        if (remoteNotifs.length > 0) {
+          this.notifications = [...remoteNotifs, ...this.notifications];
+        }
+      }
+
+      if (Array.isArray(subRes?.submissions) && subRes.submissions.length > 0) {
+        const remoteSubs = subRes.submissions.map(s => ({
+          id: s.id,
+          quizTitle: s.assessment_title || 'Assessment',
+          courseCode: s.course_code || '',
+          submittedAt: new Date(s.submitted_at).toLocaleString(),
+          status: s.status,
+          score: s.score,
+          resultId: null
+        }));
+        this.attemptHistory = [...remoteSubs, ...this.attemptHistory];
+
+        // Also populate finalResults from graded submissions (connects API → Results tab & charts)
+        const gradedSubs = subRes.submissions.filter(s => s.status === 'Graded' && s.percentage !== null && s.percentage !== undefined);
+        if (gradedSubs.length > 0) {
+          const existingResultIds = new Set(this.finalResults.map(r => r.id));
+          const newResults = gradedSubs
+            .filter(s => !existingResultIds.has(s.id))
+            .map((s, idx) => ({
+              id: s.id,
+              title: s.assessment_title || 'Assessment',
+              courseCode: s.course_code || '',
+              courseName: '',
+              teacher: 'Instructor',
+              obtainedMarks: s.score || 0,
+              totalMarks: s.total_marks || 0,
+              percentage: Math.round(Number(s.percentage) || 0),
+              grade: Number(s.percentage) >= 90 ? 'A' : Number(s.percentage) >= 80 ? 'B+' : Number(s.percentage) >= 70 ? 'B' : Number(s.percentage) >= 60 ? 'C' : 'F',
+              releasedOn: new Date(s.graded_at || s.submitted_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '-'),
+              feedback: 'Auto-generated from submission record.',
+              settings: {
+                resultReleased: true,
+                feedbackReleased: true,
+                questionReviewEnabled: true,
+                answerKeyReleased: true
+              },
+              gradingBreakdown: [],
+              questions: []
+            }));
+          if (newResults.length > 0) {
+            this.finalResults = [...newResults, ...this.finalResults];
+          }
+        }
+      }
+    } catch {
+      // Unauthenticated or offline: keep local/default data
     }
   },
   beforeUnmount() {

@@ -287,7 +287,15 @@ export default {
   name: 'HomeView',
   methods: {
     handleLogin(role) {
-      alert(`Redirecting to ${role} Portal login via Supabase Auth...`);
+      if (role === 'Teacher') {
+        this.$router.push('/tdashboard');
+      } else if (role === 'Student') {
+        this.$router.push('/sdashboard');
+      } else if (role === 'Admin') {
+        this.$router.push('/adashboard');
+      } else {
+        this.$router.push('/login');
+      }
     }
   }
 }
