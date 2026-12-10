@@ -1021,31 +1021,313 @@
 
         <!-- TAB: COURSES -->
         <div v-if="activeTab === 'courses'" class="space-y-6">
+          <!-- Summary Stats Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <KpiSparkCard
+              label="Total Courses"
+              :value="(filteredCourses || institutionalCourses || []).length"
+              subtext="Across all departments"
+              trend="Active"
+              trendType="up"
+              color="#4F46E5"
+              :sparkline="[4, 4, 4, 4, 4, 4]"
+            />
+            <KpiSparkCard
+              label="Total Enrollment"
+              :value="(filteredCourses || institutionalCourses || []).reduce((sum, c) => sum + (c.enrolledStudents || 0), 0)"
+              subtext="Students enrolled"
+              trend="Growing"
+              trendType="up"
+              color="#10B981"
+              :sparkline="[120, 145, 160, 180, 200, 220]"
+            />
+            <KpiSparkCard
+              label="Active Courses"
+              :value="(filteredCourses || institutionalCourses || []).filter(c => (c.status || 'Active') === 'Active').length"
+              subtext="Currently running"
+              trend="Live"
+              trendType="up"
+              color="#0EA5E9"
+              :sparkline="[3, 3, 4, 4, 4, 4]"
+            />
+            <KpiSparkCard
+              label="Unassigned"
+              :value="(filteredCourses || institutionalCourses || []).filter(c => !c.assignedTeacher || c.assignedTeacher === 'Unassigned').length"
+              subtext="Need teacher assignment"
+              trend="Action needed"
+              trendType="warning"
+              color="#F59E0B"
+              :sparkline="[2, 1, 1, 0, 0, 0]"
+            />
+          </div>
+
           <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Header with Filters & Actions -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <h3 class="text-[16px] leading-[24px] font-semibold tracking-[-0.01em] text-[#0F172A]">University Course Catalog</h3>
                 <p class="text-xs text-slate-500">Manage courses across departments and academic semesters</p>
               </div>
-              <div class="flex items-center gap-2">
-                <select v-model="courseDeptFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-indigo-500">
-                  <option value="ALL">All Departments</option>
-                  <option>Computer Science</option>
-                  <option>Software Engineering</option>
-                  <option>Electrical Engineering</option>
-                  <option>Mechanical Technology</option>
-                </select>
+              <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full sm:w-auto">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <select v-model="courseDeptFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-indigo-500 min-w-[180px]">
+                    <option value="ALL">All Departments</option>
+                    <option>Computer Science</option>
+                    <option>Software Engineering</option>
+                    <option>Electrical Engineering</option>
+                    <option>Mechanical Technology</option>
+                    <option>Civil Technology</option>
+                    <option>Artificial Intelligence</option>
+                  </select>
+                  <select v-model="courseProgramFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-indigo-500 min-w-[160px]">
+                    <option value="ALL">All Programs</option>
+                    <option>BSCS</option>
+                    <option>BSSE</option>
+                    <option>BSAI</option>
+                    <option>BSEE</option>
+                    <option>BSET-M</option>
+                    <option>BSET-C</option>
+                    <option>MSCS</option>
+                    <option>MSSE</option>
+                  </select>
+                  <select v-model="courseSemesterFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-indigo-500 min-w-[160px]">
+                    <option value="ALL">All Semesters</option>
+                    <option>Fall 2026</option>
+                    <option>Spring 2027</option>
+                    <option>Summer 2027</option>
+                    <option>Fall 2025</option>
+                    <option>Spring 2026</option>
+                  </select>
+                  <select v-model="courseSessionFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-indigo-500 min-w-[160px]">
+                    <option value="ALL">All Sessions</option>
+                    <option>2026-2027</option>
+                    <option>2025-2026</option>
+                    <option>2027-2028</option>
+                  </select>
+                  <select v-model="courseStatusFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-indigo-500 min-w-[140px]">
+                    <option value="ALL">All Statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                    <option value="Archived">Archived</option>
+                  </select>
+                  <select v-model="courseTeacherFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-indigo-500 min-w-[160px]">
+                    <option value="ALL">All Teachers</option>
+                    <option value="UNASSIGNED">Unassigned</option>
+                    <option value="ASSIGNED">Assigned</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input
+                    type="text"
+                    v-model="courseSearchQuery"
+                    placeholder="Search course code, title..."
+                    class="h-[38px] px-3.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-indigo-500 bg-white w-full sm:w-64"
+                  />
+                  <button
+                    type="button"
+                    @click="openQuickModal('course')"
+                    class="h-[38px] px-4 bg-[#4F46E5] hover:bg-[#3730A3] text-white text-xs font-bold rounded-lg shadow-sm transition-colors whitespace-nowrap"
+                  >
+                    + Add Course
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- View Toggle -->
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">View:</span>
+              <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
                 <button
                   type="button"
-                  @click="openQuickModal('course')"
-                  class="h-[38px] px-4 bg-[#4F46E5] hover:bg-[#3730A3] text-white text-xs font-bold rounded-lg shadow-sm transition-colors whitespace-nowrap"
+                  @click="courseViewMode = 'cards'"
+                  :class="courseViewMode === 'cards' ? 'bg-white text-indigo-700 shadow-xs font-semibold' : 'text-slate-500 hover:text-slate-900'"
+                  class="px-3 py-1.5 rounded-md text-xs transition-colors flex items-center gap-1.5"
                 >
-                  + Add Course
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                  <span class="hidden sm:inline">Cards</span>
+                </button>
+                <button
+                  type="button"
+                  @click="courseViewMode = 'table'"
+                  :class="courseViewMode === 'table' ? 'bg-white text-indigo-700 shadow-xs font-semibold' : 'text-slate-500 hover:text-slate-900'"
+                  class="px-3 py-1.5 rounded-md text-xs transition-colors flex items-center gap-1.5"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  <span class="hidden sm:inline">Table</span>
+                </button>
+              </div>
+              <span class="text-xs text-slate-400 ml-auto">{{ (filteredCourses || institutionalCourses || []).length }} courses</span>
+            </div>
+
+            <!-- Card Grid View -->
+            <div v-if="courseViewMode === 'cards'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div
+                v-for="course in (filteredCourses || institutionalCourses || [])"
+                :key="course.code"
+                class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-200 flex flex-col"
+                :class="(course.status || 'Active') === 'Active' ? '' : 'opacity-70 bg-slate-50/50'"
+              >
+                <!-- Course Header -->
+                <div class="flex items-start justify-between gap-2 mb-3">
+                  <div class="flex-1 min-w-0">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-indigo-50 text-indigo-700 border border-indigo-100 whitespace-nowrap">
+                      {{ course.code }}
+                    </span>
+                    <h4 class="text-sm font-bold text-slate-900 mt-1.5 leading-snug truncate">{{ course.name }}</h4>
+                  </div>
+                  <span
+                    :class="(course.status || 'Active') === 'Active' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-slate-100 text-slate-600 border-slate-200'"
+                    class="px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap shrink-0"
+                  >
+                    {{ course.status || 'Active' }}
+                  </span>
+                </div>
+
+                <!-- Course Details Grid -->
+                <div class="space-y-2 text-xs flex-1">
+                  <div class="flex items-center gap-2 text-slate-600">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <span class="truncate font-medium">{{ course.department || 'Computer Science' }}</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-slate-600">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/></svg>
+                    <span class="truncate font-mono font-medium">{{ course.program || 'BSCS' }}</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-slate-600">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="font-mono font-medium">{{ course.semester || 'Fall 2026' }} · {{ course.session || '2026-2027' }}</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-slate-600">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    <span class="font-mono font-medium">{{ course.creditHours ?? 3 }} Credit Hours</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-slate-600">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H2v-2a4 4 0 014-4h6a4 4 0 014 4v2M12 11a4 4 0 100-8 4 4 0 000 8zm6-2a3 3 0 100-6 3 3 0 000 6z"/></svg>
+                    <span class="truncate">{{ course.assignedTeacher || 'Unassigned' }}</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-slate-600">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <span class="font-mono font-bold text-slate-900">{{ course.enrolledStudents ?? 0 }} Enrolled</span>
+                  </div>
+                  <div class="pt-2 border-t border-slate-100">
+                    <span class="text-[10px] text-slate-400 font-medium">Description</span>
+                    <p class="text-xs text-slate-600 mt-1 line-clamp-2">{{ course.description || 'No description provided.' }}</p>
+                  </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="pt-3 border-t border-slate-100 grid grid-cols-3 gap-3 text-center">
+                  <div class="p-2 rounded-lg bg-slate-50">
+                    <div class="text-xs font-bold text-violet-700">{{ course.assessmentCount || 0 }}</div>
+                    <div class="text-[10px] text-slate-500">Assessments</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-slate-50">
+                    <div class="text-xs font-bold text-emerald-700">{{ course.avgScore !== undefined ? course.avgScore + '%' : '—' }}</div>
+                    <div class="text-[10px] text-slate-500">Avg Score</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-slate-50">
+                    <div class="text-xs font-bold text-indigo-700">{{ course.activityScore || '—' }}</div>
+                    <div class="text-[10px] text-slate-500">Activity</div>
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="pt-3 mt-auto border-t border-slate-100 flex flex-wrap gap-2">
+                  <div class="relative flex-1 min-w-[120px]">
+                    <button
+                      type="button"
+                      @click="openCourseActionMenu(course)"
+                      class="w-full px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-indigo-300 hover:text-indigo-700 hover:bg-indigo-50 transition-colors flex items-center justify-center gap-1.5"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
+                      <span>Actions</span>
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <!-- Dropdown Menu -->
+                    <div
+                      v-show="courseActionMenuOpen === course.code"
+                      @click.outside="courseActionMenuOpen = null"
+                      class="absolute bottom-full left-0 right-0 mb-1 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-10 min-w-[160px]"
+                    >
+                      <button
+                        type="button"
+                        @click="openCourseModal(course, 'overview'); courseActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        View Full Details
+                      </button>
+                      <button
+                        type="button"
+                        @click="openCourseModal(course, 'edit'); courseActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Edit Course
+                      </button>
+                      <button
+                        type="button"
+                        @click="openAssignTeacherModal(course); courseActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0"/></svg>
+                        Assign Teacher
+                      </button>
+                      <button
+                        type="button"
+                        @click="openCourseModal(course, 'students'); courseActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        View Students
+                      </button>
+                      <button
+                        type="button"
+                        @click="openCourseModal(course, 'assignments'); courseActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                        Manage Assignments
+                      </button>
+                      <button
+                        type="button"
+                        @click="openCourseModal(course, 'assessments'); courseActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        View Assessments
+                      </button>
+                      <hr class="my-1 border-slate-100">
+                      <button
+                        type="button"
+                        @click="toggleCourseStatus(course); courseActionMenuOpen = null"
+                        :class="(course.status || 'Active') === 'Active' ? 'text-red-600' : 'text-emerald-600'"
+                        class="w-full px-3 py-2 text-left text-xs font-medium hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4" :class="(course.status || 'Active') === 'Active' ? 'text-red-600' : 'text-emerald-600'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="(course.status || 'Active') === 'Active' ? 'M6 18L18 6M6 6l12 12' : 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'"/></svg>
+                        {{ (course.status || 'Active') === 'Active' ? 'Deactivate' : 'Activate' }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="(filteredCourses || institutionalCourses || []).length === 0" class="col-span-full py-12 text-center">
+                <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                <p class="text-slate-500">No courses match the selected filters.</p>
+                <button
+                  type="button"
+                  @click="courseDeptFilter = 'ALL'; courseProgramFilter = 'ALL'; courseSemesterFilter = 'ALL'; courseSessionFilter = 'ALL'; courseStatusFilter = 'ALL'; courseTeacherFilter = 'ALL'; courseSearchQuery = ''"
+                  class="mt-2 text-xs font-bold text-indigo-600 hover:text-indigo-800"
+                >
+                  Clear filters
                 </button>
               </div>
             </div>
 
-            <div class="overflow-x-auto">
+            <!-- Table View (Compact) -->
+            <div v-else class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -1053,11 +1335,12 @@
                     <th class="py-3 px-3">Course Title</th>
                     <th class="py-3 px-3">Department</th>
                     <th class="py-3 px-3">Program</th>
-                    <th class="py-3 px-3">Cr Hrs</th>
-                    <th class="py-3 px-3">Semester</th>
-                    <th class="py-3 px-3">Academic Session</th>
-                    <th class="py-3 px-3">Assigned Teacher</th>
+                    <th class="py-3 px-3 hidden md:table-cell">Semester</th>
+                    <th class="py-3 px-3 hidden lg:table-cell">Session</th>
+                    <th class="py-3 px-3 hidden lg:table-cell">Cr Hrs</th>
+                    <th class="py-3 px-3 hidden xl:table-cell">Teacher</th>
                     <th class="py-3 px-3">Enrolled</th>
+                    <th class="py-3 px-3 hidden xl:table-cell">Avg Score</th>
                     <th class="py-3 px-3">Status</th>
                     <th class="py-3 px-3 text-right">Actions</th>
                   </tr>
@@ -1065,14 +1348,15 @@
                 <tbody class="divide-y divide-slate-100 text-xs">
                   <tr v-for="course in (filteredCourses || institutionalCourses)" :key="course.code" class="hover:bg-slate-50/70">
                     <td class="py-3 px-3 font-mono font-bold text-indigo-700 whitespace-nowrap">{{ course.code }}</td>
-                    <td class="py-3 px-3 font-semibold text-slate-900">{{ course.name }}</td>
+                    <td class="py-3 px-3 font-semibold text-slate-900 max-w-[200px] truncate">{{ course.name }}</td>
                     <td class="py-3 px-3 text-slate-600">{{ course.department || 'Computer Science' }}</td>
                     <td class="py-3 px-3 font-mono text-slate-700">{{ course.program || 'BSCS' }}</td>
-                    <td class="py-3 px-3 font-mono text-slate-700">{{ course.creditHours ?? 3 }}</td>
-                    <td class="py-3 px-3 text-slate-600 whitespace-nowrap">{{ course.semester || 'Fall 2026' }}</td>
-                    <td class="py-3 px-3 text-slate-600 whitespace-nowrap">{{ course.session || '2026-2027' }}</td>
-                    <td class="py-3 px-3 text-slate-700">{{ course.assignedTeacher || 'Unassigned' }}</td>
+                    <td class="py-3 px-3 text-slate-600 whitespace-nowrap hidden md:table-cell">{{ course.semester || 'Fall 2026' }}</td>
+                    <td class="py-3 px-3 text-slate-600 whitespace-nowrap hidden lg:table-cell">{{ course.session || '2026-2027' }}</td>
+                    <td class="py-3 px-3 font-mono text-slate-700 hidden lg:table-cell">{{ course.creditHours ?? 3 }}</td>
+                    <td class="py-3 px-3 text-slate-700 hidden xl:table-cell">{{ course.assignedTeacher || 'Unassigned' }}</td>
                     <td class="py-3 px-3 font-mono font-bold text-slate-900">{{ course.enrolledStudents ?? 0 }}</td>
+                    <td class="py-3 px-3 font-mono font-bold text-emerald-700 hidden xl:table-cell">{{ course.avgScore !== undefined ? course.avgScore + '%' : '—' }}</td>
                     <td class="py-3 px-3">
                       <span
                         :class="(course.status || 'Active') === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-600'"
@@ -1082,64 +1366,80 @@
                       </span>
                     </td>
                     <td class="py-3 px-3 text-right">
-                      <div class="inline-flex flex-wrap justify-end items-center gap-1">
+                      <div class="relative inline-flex">
                         <button
                           type="button"
-                          @click="openCourseModal(course, 'overview')"
-                          class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 text-[11px] font-semibold text-slate-700 whitespace-nowrap"
+                          @click="openCourseActionMenu(course)"
+                          class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-indigo-300 hover:text-indigo-700 hover:bg-indigo-50 transition-colors flex items-center gap-1.5"
                         >
-                          View
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
+                          <span class="hidden sm:inline">Actions</span>
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </button>
-                        <button
-                          type="button"
-                          @click="openCourseModal(course, 'edit')"
-                          class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-amber-300 hover:text-amber-700 text-[11px] font-semibold text-slate-700 whitespace-nowrap"
+                        <div
+                          v-show="courseActionMenuOpen === course.code"
+                          @click.outside="courseActionMenuOpen = null"
+                          class="absolute right-0 bottom-full mb-1 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-10 min-w-[160px]"
                         >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          @click="openAssignTeacherModal(course)"
-                          class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 text-[11px] font-semibold text-slate-700 whitespace-nowrap"
-                        >
-                          Assign Teacher
-                        </button>
-                        <button
-                          type="button"
-                          @click="openCourseModal(course, 'students')"
-                          class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-emerald-300 hover:text-emerald-700 text-[11px] font-semibold text-slate-700 whitespace-nowrap"
-                        >
-                          View Students
-                        </button>
-                        <button
-                          type="button"
-                          @click="openCourseModal(course, 'assignments')"
-                          class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-sky-300 hover:text-sky-700 text-[11px] font-semibold text-slate-700 whitespace-nowrap"
-                        >
-                          Manage Assignments
-                        </button>
-                        <button
-                          type="button"
-                          @click="openCourseModal(course, 'assessments')"
-                          class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-violet-300 hover:text-violet-700 text-[11px] font-semibold text-slate-700 whitespace-nowrap"
-                        >
-                          View Assessments
-                        </button>
-                        <button
-                          type="button"
-                          @click="toggleCourseStatus(course)"
-                          :class="(course.status || 'Active') === 'Active' ? 'hover:border-red-300 hover:text-red-700' : 'hover:border-emerald-300 hover:text-emerald-700'"
-                          class="px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 whitespace-nowrap"
-                        >
-                          {{ (course.status || 'Active') === 'Active' ? 'Deactivate' : 'Activate' }}
-                        </button>
+                          <button
+                            type="button"
+                            @click="openCourseModal(course, 'overview'); courseActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            View Full Details
+                          </button>
+                          <button
+                            type="button"
+                            @click="openCourseModal(course, 'edit'); courseActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            Edit Course
+                          </button>
+                          <button
+                            type="button"
+                            @click="openAssignTeacherModal(course); courseActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            Assign Teacher
+                          </button>
+                          <button
+                            type="button"
+                            @click="openCourseModal(course, 'students'); courseActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            View Students
+                          </button>
+                          <button
+                            type="button"
+                            @click="openCourseModal(course, 'assignments'); courseActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            Manage Assignments
+                          </button>
+                          <button
+                            type="button"
+                            @click="openCourseModal(course, 'assessments'); courseActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            View Assessments
+                          </button>
+                          <hr class="my-1 border-slate-100">
+                          <button
+                            type="button"
+                            @click="toggleCourseStatus(course); courseActionMenuOpen = null"
+                            :class="(course.status || 'Active') === 'Active' ? 'text-red-600' : 'text-emerald-600'"
+                            class="w-full px-3 py-2 text-left text-xs font-medium hover:bg-slate-50"
+                          >
+                            {{ (course.status || 'Active') === 'Active' ? 'Deactivate' : 'Activate' }}
+                          </button>
+                        </div>
                       </div>
                     </td>
                   </tr>
                 </tbody>
               </table>
               <div v-if="(filteredCourses || institutionalCourses || []).length === 0" class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl mt-3">
-                No courses match the selected department.
+                No courses match the selected filters.
               </div>
             </div>
           </div>
@@ -1147,148 +1447,1213 @@
 
         <!-- TAB: FACULTY & TEACHERS -->
         <div v-if="activeTab === 'teachers'" class="space-y-6">
+          <!-- Summary Stats Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <KpiSparkCard
+              label="Total Faculty"
+              :value="facultyDirectory.length"
+              subtext="Verified teacher accounts"
+              trend="Active"
+              trendType="up"
+              color="#4F46E5"
+              :sparkline="[3, 4, 4, 5, 5, 6]"
+            />
+            <KpiSparkCard
+              label="Departments"
+              :value="new Set(facultyDirectory.map(f => f.department).filter(Boolean)).size"
+              subtext="Covered by faculty"
+              trend="Diverse"
+              trendType="up"
+              color="#10B981"
+              :sparkline="[2, 3, 3, 4, 4, 4]"
+            />
+            <KpiSparkCard
+              label="Active Faculty"
+              :value="facultyDirectory.filter(f => (f.status || 'Active') === 'Active').length"
+              subtext="Currently teaching"
+              trend="Live"
+              trendType="up"
+              color="#0EA5E9"
+              :sparkline="[3, 3, 4, 4, 4, 4]"
+            />
+            <KpiSparkCard
+              label="Pending Invites"
+              :value="facultyDirectory.filter(f => (f.status || 'Active') === 'Invited').length"
+              subtext="Awaiting acceptance"
+              trend="Action needed"
+              trendType="warning"
+              color="#F59E0B"
+              :sparkline="[1, 0, 1, 0, 0, 0]"
+            />
+          </div>
+
           <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Header with Filters & Actions -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <h3 class="text-[16px] leading-[24px] font-semibold tracking-[-0.01em] text-[#0F172A]">Faculty & Teachers Directory</h3>
                 <p class="text-xs text-slate-500">Manage verified teacher accounts, departmental roles, and course assignments</p>
               </div>
-              <div class="flex items-center gap-2">
-                <input
-                  type="email"
-                  v-model="inviteEmail"
-                  placeholder="faculty.name@ptut.edu.pk"
-                  class="h-[38px] px-3.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-amber-500 bg-white"
-                />
+              <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full sm:w-auto">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <select v-model="teacherDeptFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-amber-500 min-w-[180px]">
+                    <option value="ALL">All Departments</option>
+                    <option>Computer Science</option>
+                    <option>Software Engineering</option>
+                    <option>Electrical Engineering</option>
+                    <option>Mechanical Technology</option>
+                    <option>Civil Technology</option>
+                    <option>Artificial Intelligence</option>
+                  </select>
+                  <select v-model="teacherCourseFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-amber-500 min-w-[160px]">
+                    <option value="ALL">All Courses</option>
+                    <option>CS-401</option>
+                    <option>SE-302</option>
+                    <option>CS-205</option>
+                    <option>EE-210</option>
+                  </select>
+                  <select v-model="teacherStatusFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-amber-500 min-w-[140px]">
+                    <option value="ALL">All Statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                    <option value="Invited">Invited</option>
+                    <option value="On Leave">On Leave</option>
+                  </select>
+                  <select v-model="teacherRoleFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-amber-500 min-w-[140px]">
+                    <option value="ALL">All Roles</option>
+                    <option value="teacher">Teacher</option>
+                    <option value="professor">Professor</option>
+                    <option value="associate_professor">Associate Professor</option>
+                    <option value="assistant_professor">Assistant Professor</option>
+                    <option value="lecturer">Lecturer</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input
+                    type="text"
+                    v-model="teacherSearchQuery"
+                    placeholder="Search by name, email..."
+                    class="h-[38px] px-3.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-amber-500 bg-white w-full sm:w-64"
+                  />
+                  <button
+                    @click="openQuickModal('invite')"
+                    class="h-[38px] px-4 bg-[#F59E0B] hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm transition-colors whitespace-nowrap"
+                  >
+                    + Invite Faculty
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- View Toggle -->
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">View:</span>
+              <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
                 <button
-                  @click="sendInvite"
-                  class="h-[38px] px-4 bg-[#F59E0B] hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm transition-colors whitespace-nowrap"
+                  type="button"
+                  @click="teacherViewMode = 'cards'"
+                  :class="teacherViewMode === 'cards' ? 'bg-white text-amber-700 shadow-xs font-semibold' : 'text-slate-500 hover:text-slate-900'"
+                  class="px-3 py-1.5 rounded-md text-xs transition-colors flex items-center gap-1.5"
                 >
-                  + Invite Faculty
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                  <span class="hidden sm:inline">Cards</span>
+                </button>
+                <button
+                  type="button"
+                  @click="teacherViewMode = 'table'"
+                  :class="teacherViewMode === 'table' ? 'bg-white text-amber-700 shadow-xs font-semibold' : 'text-slate-500 hover:text-slate-900'"
+                  class="px-3 py-1.5 rounded-md text-xs transition-colors flex items-center gap-1.5"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  <span class="hidden sm:inline">Table</span>
+                </button>
+              </div>
+              <span class="text-xs text-slate-400 ml-auto">{{ filteredFaculty.length }} faculty</span>
+            </div>
+
+            <!-- Card Grid View -->
+            <div v-if="teacherViewMode === 'cards'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div
+                v-for="member in filteredFaculty"
+                :key="member.email"
+                class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-200 flex flex-col"
+                :class="(member.status || 'Active') === 'Active' ? '' : 'opacity-70 bg-slate-50/50'"
+              >
+                <!-- Faculty Header -->
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="w-10 h-10 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+                    {{ (member.full_name || member.name || 'T').charAt(0) }}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <h4 class="text-sm font-bold text-slate-900 truncate">{{ member.full_name || member.name }}</h4>
+                    <div class="text-xs text-slate-500 font-mono truncate">{{ member.email }}</div>
+                    <div class="text-[10px] text-slate-400 font-mono">Faculty ID: {{ member.facultyId || 'TCH-' + (member.email?.split('@')[0] || '000') }}</div>
+                  </div>
+                  <span
+                    :class="(member.status || 'Active') === 'Active' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : (member.status || 'Active') === 'Invited' ? 'bg-amber-50 text-amber-700 border-amber-100' : 'bg-slate-100 text-slate-600 border-slate-200'"
+                    class="px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap shrink-0"
+                  >
+                    {{ member.status || 'Active' }}
+                  </span>
+                </div>
+
+                <!-- Faculty Details -->
+                <div class="space-y-2 text-xs flex-1">
+                  <div class="flex items-center gap-2 text-slate-600">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <span class="truncate font-medium">{{ member.department || 'Computer Science' }}</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-slate-600">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 capitalize"
+                    >
+                      {{ member.role || 'teacher' }}
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-2 text-slate-600" v-if="member.courses && member.courses.length > 0">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    <span class="font-mono font-medium">{{ member.courses.length }} Courses</span>
+                    <span class="text-slate-400">|</span>
+                    <span class="font-mono font-medium">{{ member.assessmentsCreated || 0 }} Assessments</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-slate-600" v-if="member.totalStudents">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <span class="font-mono font-bold text-slate-900">{{ member.totalStudents }} Students</span>
+                    <span class="text-slate-400">|</span>
+                    <span class="font-mono font-medium text-indigo-600">{{ member.aiGenerationsUsed || 0 }} AI Gens</span>
+                  </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="pt-2 border-t border-slate-100 grid grid-cols-3 gap-2 text-center text-xs">
+                  <div class="p-2 rounded-lg bg-slate-50">
+                    <div class="font-bold text-violet-700">{{ member.assessmentsCreated || 0 }}</div>
+                    <div class="text-[10px] text-slate-500">Assessments</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-slate-50">
+                    <div class="font-bold text-emerald-700">{{ member.totalStudents || 0 }}</div>
+                    <div class="text-[10px] text-slate-500">Students</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-slate-50">
+                    <div class="font-bold text-indigo-700">{{ member.aiGenerationsUsed || 0 }}</div>
+                    <div class="text-[10px] text-slate-500">AI Used</div>
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="pt-3 mt-auto border-t border-slate-100 flex flex-wrap gap-2">
+                  <div class="relative flex-1 min-w-[100px]">
+                    <button
+                      type="button"
+                      @click="openTeacherActionMenu(member)"
+                      class="w-full px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-amber-300 hover:text-amber-700 hover:bg-amber-50 transition-colors flex items-center justify-center gap-1.5"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
+                      <span>Actions</span>
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div
+                      v-show="teacherActionMenuOpen === member.email"
+                      @click.outside="teacherActionMenuOpen = null"
+                      class="absolute bottom-full left-0 right-0 mb-1 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-10 min-w-[180px]"
+                    >
+                      <button
+                        type="button"
+                        @click="openTeacherDetailModal(member); teacherActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        View Profile
+                      </button>
+                      <button
+                        type="button"
+                        @click="openTeacherDetailModal(member, 'edit'); teacherActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Edit Profile
+                      </button>
+                      <button
+                        type="button"
+                        @click="openAssignCoursesModal(member); teacherActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                        Assign Courses
+                      </button>
+                      <button
+                        type="button"
+                        @click="openTeacherDetailModal(member, 'courses'); teacherActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        View Courses
+                      </button>
+                      <button
+                        type="button"
+                        @click="openTeacherDetailModal(member, 'assessments'); teacherActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        View Assessment Activity
+                      </button>
+                      <button
+                        type="button"
+                        @click="openTeacherDetailModal(member, 'ai-usage'); teacherActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        View AI Usage
+                      </button>
+                      <button
+                        type="button"
+                        @click="openTeacherDetailModal(member, 'students'); teacherActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        View Students
+                      </button>
+                      <hr class="my-1 border-slate-100">
+                      <button
+                        type="button"
+                        @click="toggleTeacherStatus(member); teacherActionMenuOpen = null"
+                        :class="(member.status || 'Active') === 'Active' ? 'text-red-600' : 'text-emerald-600'"
+                        class="w-full px-3 py-2 text-left text-xs font-medium hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        {{ (member.status || 'Active') === 'Active' ? 'Deactivate' : 'Activate' }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="filteredFaculty.length === 0" class="col-span-full py-12 text-center">
+                <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H2v-2a4 4 0 014-4h6a4 4 0 014 4v2M12 11a4 4 0 100-8 4 4 0 000 8zm6-2a3 3 0 100-6 3 3 0 000 6z"/></svg>
+                <p class="text-slate-500">No faculty match the selected filters.</p>
+                <button
+                  type="button"
+                  @click="teacherDeptFilter = 'ALL'; teacherCourseFilter = 'ALL'; teacherStatusFilter = 'ALL'; teacherRoleFilter = 'ALL'; teacherSearchQuery = ''"
+                  class="mt-2 text-xs font-bold text-amber-600 hover:text-amber-800"
+                >
+                  Clear filters
                 </button>
               </div>
             </div>
 
-            <div class="overflow-x-auto">
+            <!-- Table View (Compact) -->
+            <div v-else class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     <th class="py-3 px-3">Faculty Member</th>
-                    <th class="py-3 px-3">Department</th>
+                    <th class="py-3 px-3 hidden md:table-cell">Faculty ID</th>
+                    <th class="py-3 px-3">Email</th>
+                    <th class="py-3 px-3 hidden md:table-cell">Department</th>
                     <th class="py-3 px-3">Role</th>
+                    <th class="py-3 px-3 hidden lg:table-cell">Courses</th>
+                    <th class="py-3 px-3 hidden lg:table-cell">Assessments</th>
+                    <th class="py-3 px-3 hidden lg:table-cell">Students</th>
+                    <th class="py-3 px-3 hidden xl:table-cell">AI Gens</th>
                     <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
-                  <tr v-for="member in facultyDirectory" :key="member.email" class="hover:bg-slate-50/70">
+                  <tr v-for="member in filteredFaculty" :key="member.email" class="hover:bg-slate-50/70">
                     <td class="py-3 px-3">
-                      <div class="font-semibold text-slate-900">{{ member.full_name || member.name }}</div>
-                      <div class="text-xs text-slate-500 font-mono">{{ member.email }}</div>
+                      <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
+                          {{ (member.full_name || member.name || 'T').charAt(0) }}
+                        </div>
+                        <div class="min-w-0">
+                          <div class="font-semibold text-slate-900 truncate">{{ member.full_name || member.name }}</div>
+                          <div class="text-xs text-slate-500 font-mono truncate">{{ member.facultyId || 'TCH-' + (member.email?.split('@')[0] || '000') }}</div>
+                        </div>
+                      </div>
                     </td>
-                    <td class="py-3 px-3 text-slate-600 text-xs">{{ member.department || 'Computer Science' }}</td>
+                    <td class="py-3 px-3 text-xs text-slate-500 font-mono hidden md:table-cell">{{ member.facultyId || 'TCH-' + (member.email?.split('@')[0] || '000') }}</td>
+                    <td class="py-3 px-3 text-xs text-slate-500 font-mono">{{ member.email }}</td>
+                    <td class="py-3 px-3 text-xs text-slate-600 hidden md:table-cell">{{ member.department || 'Computer Science' }}</td>
                     <td class="py-3 px-3">
                       <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 capitalize">{{ member.role || 'teacher' }}</span>
                     </td>
+                    <td class="py-3 px-3 text-xs text-slate-600 hidden lg:table-cell">{{ member.courses ? member.courses.length : 0 }} Courses</td>
+                    <td class="py-3 px-3 text-xs text-slate-600 hidden lg:table-cell">{{ member.assessmentsCreated || 0 }}</td>
+                    <td class="py-3 px-3 font-mono font-bold text-slate-900 hidden lg:table-cell">{{ member.totalStudents || 0 }}</td>
+                    <td class="py-3 px-3 font-mono font-bold text-indigo-700 hidden xl:table-cell">{{ member.aiGenerationsUsed || 0 }}</td>
                     <td class="py-3 px-3">
-                      <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">{{ member.status || 'Active' }}</span>
+                      <span
+                        :class="(member.status || 'Active') === 'Active' ? 'bg-emerald-50 text-emerald-700' : (member.status || 'Active') === 'Invited' ? 'bg-amber-50 text-amber-700' : 'bg-slate-200 text-slate-600'"
+                        class="px-2.5 py-0.5 rounded-full text-xs font-semibold border"
+                      >
+                        {{ member.status || 'Active' }}
+                      </span>
+                    </td>
+                    <td class="py-3 px-3 text-right">
+                      <div class="relative inline-flex">
+                        <button
+                          type="button"
+                          @click="openTeacherActionMenu(member)"
+                          class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-amber-300 hover:text-amber-700 hover:bg-amber-50 transition-colors flex items-center gap-1.5"
+                        >
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
+                          <span class="hidden sm:inline">Actions</span>
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div
+                          v-show="teacherActionMenuOpen === member.email"
+                          @click.outside="teacherActionMenuOpen = null"
+                          class="absolute right-0 bottom-full mb-1 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-10 min-w-[180px]"
+                        >
+                          <button
+                            type="button"
+                            @click="openTeacherDetailModal(member); teacherActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            View Profile
+                          </button>
+                          <button
+                            type="button"
+                            @click="openTeacherDetailModal(member, 'edit'); teacherActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            Edit Profile
+                          </button>
+                          <button
+                            type="button"
+                            @click="openAssignCoursesModal(member); teacherActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            Assign Courses
+                          </button>
+                          <button
+                            type="button"
+                            @click="openTeacherDetailModal(member, 'courses'); teacherActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            View Courses
+                          </button>
+                          <button
+                            type="button"
+                            @click="openTeacherDetailModal(member, 'assessments'); teacherActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            View Assessment Activity
+                          </button>
+                          <button
+                            type="button"
+                            @click="openTeacherDetailModal(member, 'ai-usage'); teacherActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            View AI Usage
+                          </button>
+                          <button
+                            type="button"
+                            @click="openTeacherDetailModal(member, 'students'); teacherActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            View Students
+                          </button>
+                          <hr class="my-1 border-slate-100">
+                          <button
+                            type="button"
+                            @click="toggleTeacherStatus(member); teacherActionMenuOpen = null"
+                            :class="(member.status || 'Active') === 'Active' ? 'text-red-600' : 'text-emerald-600'"
+                            class="w-full px-3 py-2 text-left text-xs font-medium hover:bg-slate-50"
+                          >
+                            {{ (member.status || 'Active') === 'Active' ? 'Deactivate' : 'Activate' }}
+                          </button>
+                        </div>
+                      </div>
                     </td>
                   </tr>
                 </tbody>
               </table>
+              <div v-if="filteredFaculty.length === 0" class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl mt-3">
+                No faculty match the selected filters.
+              </div>
             </div>
           </div>
         </div>
 
         <!-- TAB: STUDENTS -->
         <div v-if="activeTab === 'students'" class="space-y-6">
+          <!-- Summary Stats Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <KpiSparkCard
+              label="Total Students"
+              :value="filteredStudentsDirectory.length"
+              subtext="Across all departments"
+              trend="Enrolled"
+              trendType="up"
+              color="#10B981"
+              :sparkline="[5, 6, 7, 8, 8, 9]"
+            />
+            <KpiSparkCard
+              label="Departments"
+              :value="new Set(filteredStudentsDirectory.map(s => s.department).filter(Boolean)).size"
+              subtext="Represented"
+              trend="Diverse"
+              trendType="up"
+              color="#4F46E5"
+              :sparkline="[3, 3, 4, 4, 4, 4]"
+            />
+            <KpiSparkCard
+              label="Programs"
+              :value="new Set(filteredStudentsDirectory.map(s => s.program).filter(Boolean)).size"
+              subtext="Enrolled programs"
+              trend="Multiple"
+              trendType="up"
+              color="#0EA5E9"
+              :sparkline="[2, 3, 3, 4, 4, 4]"
+            />
+            <KpiSparkCard
+              label="Active Enrollment"
+              :value="filteredStudentsDirectory.filter(s => (s.enrollmentStatus || 'Enrolled') === 'Enrolled').length"
+              subtext="Currently active"
+              trend="Live"
+              trendType="up"
+              color="#8B5CF6"
+              :sparkline="[5, 6, 7, 8, 8, 9]"
+            />
+          </div>
+
           <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Header with Filters & Actions -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <h3 class="text-[16px] leading-[24px] font-semibold tracking-[-0.01em] text-[#0F172A]">Enrolled Students & Academic Activity</h3>
                 <p class="text-xs text-slate-500">Search student records, departmental enrollment, and assessment participation</p>
               </div>
-              <input
-                v-model="studentSearchQuery"
-                placeholder="Search by name, email, or department..."
-                class="h-[38px] w-full sm:w-72 px-3.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-emerald-500 bg-white"
-              />
+              <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full sm:w-auto">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <select v-model="studentDeptFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-emerald-500 min-w-[180px]">
+                    <option value="ALL">All Departments</option>
+                    <option>Computer Science</option>
+                    <option>Software Engineering</option>
+                    <option>Electrical Engineering</option>
+                    <option>Mechanical Technology</option>
+                    <option>Civil Technology</option>
+                    <option>Artificial Intelligence</option>
+                  </select>
+                  <select v-model="studentProgramFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-emerald-500 min-w-[180px]">
+                    <option value="ALL">All Programs</option>
+                    <option>BSCS</option>
+                    <option>BSSE</option>
+                    <option>BSAI</option>
+                    <option>BSEE</option>
+                    <option>BSET-M</option>
+                    <option>BSET-C</option>
+                    <option>MSCS</option>
+                    <option>MSSE</option>
+                  </select>
+                  <select v-model="studentSemesterFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-emerald-500 min-w-[140px]">
+                    <option value="ALL">All Semesters</option>
+                    <option v-for="sem in studentSemesters" :key="sem" :value="sem">{{ sem }}</option>
+                  </select>
+                  <select v-model="studentSessionFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-emerald-500 min-w-[140px]">
+                    <option value="ALL">All Sessions</option>
+                    <option v-for="ses in studentSessions" :key="ses" :value="ses">{{ ses }}</option>
+                  </select>
+                  <select v-model="studentStatusFilter" class="h-[38px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none focus:border-emerald-500 min-w-[140px]">
+                    <option value="ALL">All Statuses</option>
+                    <option value="Enrolled">Enrolled</option>
+                    <option value="Graduated">Graduated</option>
+                    <option value="On Leave">On Leave</option>
+                    <option value="Suspended">Suspended</option>
+                    <option value="Withdrawn">Withdrawn</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <input
+                    type="text"
+                    v-model="studentSearchQuery"
+                    placeholder="Search by name, student ID, email..."
+                    class="h-[38px] px-3.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-emerald-500 bg-white w-full sm:w-64"
+                  />
+                  <button
+                    type="button"
+                    @click="exportStudentsCsv"
+                    class="h-[38px] px-4 bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow-sm transition-colors whitespace-nowrap"
+                  >
+                    Export CSV
+                  </button>
+                  <button
+                    type="button"
+                    @click="showRegisterStudent = true"
+                    class="h-[38px] px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors whitespace-nowrap"
+                  >
+                    + Register Student
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div class="overflow-x-auto">
+            <!-- View Toggle -->
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">View:</span>
+              <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                <button
+                  type="button"
+                  @click="studentViewMode = 'cards'"
+                  :class="studentViewMode === 'cards' ? 'bg-white text-emerald-700 shadow-xs font-semibold' : 'text-slate-500 hover:text-slate-900'"
+                  class="px-3 py-1.5 rounded-md text-xs transition-colors flex items-center gap-1.5"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                  <span class="hidden sm:inline">Cards</span>
+                </button>
+                <button
+                  type="button"
+                  @click="studentViewMode = 'table'"
+                  :class="studentViewMode === 'table' ? 'bg-white text-emerald-700 shadow-xs font-semibold' : 'text-slate-500 hover:text-slate-900'"
+                  class="px-3 py-1.5 rounded-md text-xs transition-colors flex items-center gap-1.5"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  <span class="hidden sm:inline">Table</span>
+                </button>
+              </div>
+              <span class="text-xs text-slate-400 ml-auto">{{ filteredStudentsDirectory.length }} students</span>
+            </div>
+
+            <!-- Card Grid View -->
+            <div v-if="studentViewMode === 'cards'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div
+                v-for="stu in filteredStudentsDirectory"
+                :key="stu.email"
+                class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-200 flex flex-col"
+                :class="(stu.enrollmentStatus || 'Enrolled') === 'Enrolled' ? '' : 'opacity-70 bg-slate-50/50'"
+              >
+                <!-- Student Header -->
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+                    {{ (stu.full_name || stu.name || 'S').charAt(0) }}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <h4 class="text-sm font-bold text-slate-900 truncate">{{ stu.full_name || stu.name }}</h4>
+                    <div class="text-xs text-slate-500 font-mono truncate">{{ stu.email }}</div>
+                    <div class="text-xs text-slate-400 font-mono mt-0.5">{{ stu.studentId || stu.rollNo || 'ID-N/A' }} • {{ stu.semester || 'Fall 2026' }}</div>
+                  </div>
+                  <span
+                    :class="(stu.enrollmentStatus || 'Enrolled') === 'Enrolled' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : (stu.enrollmentStatus || 'Enrolled') === 'Graduated' ? 'bg-indigo-50 text-indigo-700 border-indigo-100' : 'bg-slate-100 text-slate-600 border-slate-200'"
+                    class="px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap shrink-0"
+                  >
+                    {{ stu.enrollmentStatus || 'Enrolled' }}
+                  </span>
+                </div>
+
+                <!-- Student Details -->
+                <div class="space-y-2 text-xs flex-1">
+                  <div class="flex items-center gap-2 text-slate-600">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <span class="truncate font-medium">{{ stu.department || 'Computer Science' }}</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-slate-600">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/></svg>
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono bg-slate-100 text-slate-700"
+                    >
+                      {{ stu.program || 'BSCS' }}
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-2 text-slate-600">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span class="font-mono font-medium">{{ stu.academicSession || '2026-2027' }}</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-slate-600" v-if="stu.rollNo">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="font-mono font-medium">{{ stu.rollNo }}</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-slate-600" v-if="stu.cgpa !== undefined && stu.cgpa !== null">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <span class="font-bold text-emerald-700">{{ Number(stu.cgpa).toFixed(2) }} CGPA</span>
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="pt-3 mt-auto border-t border-slate-100 flex flex-wrap gap-2">
+                  <div class="relative flex-1 min-w-[100px]">
+                    <button
+                      type="button"
+                      @click="openStudentActionMenu(stu)"
+                      class="w-full px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-emerald-300 hover:text-emerald-700 hover:bg-emerald-50 transition-colors flex items-center justify-center gap-1.5"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
+                      <span>Actions</span>
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div
+                      v-show="studentActionMenuOpen === stu.email"
+                      @click.outside="studentActionMenuOpen = null"
+                      class="absolute bottom-full left-0 right-0 mb-1 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-10 min-w-[160px]"
+                    >
+                      <button
+                        type="button"
+                        @click="openStudentDetailModal(stu); studentActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        View Profile
+                      </button>
+                      <button
+                        type="button"
+                        @click="openStudentDetailModal(stu, 'edit'); studentActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Edit Profile
+                      </button>
+                      <button
+                        type="button"
+                        @click="openStudentDetailModal(stu, 'enrollments'); studentActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        View Enrollments
+                      </button>
+                      <button
+                        type="button"
+                        @click="openStudentDetailModal(stu, 'assessments'); studentActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        View Assessments
+                      </button>
+                      <button
+                        type="button"
+                        @click="openStudentDetailModal(stu, 'results'); studentActionMenuOpen = null"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                        View Results
+                      </button>
+                      <hr class="my-1 border-slate-100">
+                      <button
+                        type="button"
+                        @click="toggleStudentStatus(stu); studentActionMenuOpen = null"
+                        :class="(stu.enrollmentStatus || 'Enrolled') === 'Enrolled' ? 'text-red-600' : 'text-emerald-600'"
+                        class="w-full px-3 py-2 text-left text-xs font-medium hover:bg-slate-50 flex items-center gap-2"
+                      >
+                        {{ (stu.enrollmentStatus || 'Enrolled') === 'Enrolled' ? 'Deactivate' : 'Activate' }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="filteredStudentsDirectory.length === 0" class="col-span-full py-12 text-center">
+                <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <p class="text-slate-500">No students match the selected filters.</p>
+                <button
+                  type="button"
+                  @click="studentDeptFilter = 'ALL'; studentProgramFilter = 'ALL'; studentStatusFilter = 'ALL'; studentSearchQuery = ''"
+                  class="mt-2 text-xs font-bold text-emerald-600 hover:text-emerald-800"
+                >
+                  Clear filters
+                </button>
+              </div>
+            </div>
+
+            <!-- Table View (Compact) -->
+            <div v-else class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     <th class="py-3 px-3">Student</th>
-                    <th class="py-3 px-3">Department</th>
+                    <th class="py-3 px-3 hidden md:table-cell">Department</th>
+                    <th class="py-3 px-3 hidden lg:table-cell">Email</th>
                     <th class="py-3 px-3">Program</th>
-                    <th class="py-3 px-3">Enrollment Status</th>
+                    <th class="py-3 px-3 hidden md:table-cell">Student ID</th>
+                    <th class="py-3 px-3 hidden lg:table-cell">Semester</th>
+                    <th class="py-3 px-3 hidden xl:table-cell">CGPA</th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
                   <tr v-for="stu in filteredStudentsDirectory" :key="stu.email" class="hover:bg-slate-50/70">
                     <td class="py-3 px-3">
-                      <div class="font-semibold text-slate-900">{{ stu.full_name || stu.name }}</div>
-                      <div class="text-xs text-slate-500 font-mono">{{ stu.email }}</div>
+                      <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
+                          {{ (stu.full_name || stu.name || 'S').charAt(0) }}
+                        </div>
+                        <div class="min-w-0">
+                          <div class="font-semibold text-slate-900 truncate">{{ stu.full_name || stu.name }}</div>
+                          <div class="text-xs text-slate-500 font-mono truncate">{{ stu.email }}</div>
+                        </div>
+                      </div>
                     </td>
-                    <td class="py-3 px-3 text-xs text-slate-600">{{ stu.department || 'Computer Science' }}</td>
-                    <td class="py-3 px-3 text-xs text-slate-600">Fall 2026</td>
+                    <td class="py-3 px-3 text-xs text-slate-600 hidden md:table-cell">{{ stu.department || 'Computer Science' }}</td>
+                    <td class="py-3 px-3 text-xs text-slate-500 font-mono hidden lg:table-cell">{{ stu.email || '—' }}</td>
                     <td class="py-3 px-3">
-                      <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">Enrolled</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono bg-slate-100 text-slate-700">{{ stu.program || 'BSCS' }}</span>
+                    </td>
+                    <td class="py-3 px-3 text-xs text-slate-600 font-mono hidden md:table-cell">{{ stu.studentId || stu.rollNo || '—' }}</td>
+                    <td class="py-3 px-3 text-xs text-slate-600 hidden lg:table-cell">{{ stu.semester || 'Fall 2026' }}</td>
+                    <td class="py-3 px-3 font-mono font-bold text-emerald-700 hidden xl:table-cell">{{ Number(stu.cgpa || 0).toFixed(2) }}</td>
+                    <td class="py-3 px-3">
+                      <span
+                        :class="(stu.enrollmentStatus || 'Enrolled') === 'Enrolled' ? 'bg-emerald-50 text-emerald-700' : (stu.enrollmentStatus || 'Enrolled') === 'Graduated' ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-200 text-slate-600'"
+                        class="px-2.5 py-0.5 rounded-full text-xs font-semibold border"
+                      >
+                        {{ stu.enrollmentStatus || 'Enrolled' }}
+                      </span>
+                    </td>
+                    <td class="py-3 px-3 text-right">
+                      <div class="relative inline-flex">
+                        <button
+                          type="button"
+                          @click="openStudentActionMenu(stu)"
+                          class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-emerald-300 hover:text-emerald-700 hover:bg-emerald-50 transition-colors flex items-center gap-1.5"
+                        >
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
+                          <span class="hidden sm:inline">Actions</span>
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div
+                          v-show="studentActionMenuOpen === stu.email"
+                          @click.outside="studentActionMenuOpen = null"
+                          class="absolute right-0 bottom-full mb-1 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-10 min-w-[160px]"
+                        >
+                          <button
+                            type="button"
+                            @click="openStudentDetailModal(stu); studentActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            View Profile
+                          </button>
+                          <button
+                            type="button"
+                            @click="openStudentDetailModal(stu, 'edit'); studentActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            Edit Profile
+                          </button>
+                          <button
+                            type="button"
+                            @click="openStudentDetailModal(stu, 'enrollments'); studentActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            View Enrollments
+                          </button>
+                          <button
+                            type="button"
+                            @click="openStudentDetailModal(stu, 'assessments'); studentActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            View Assessments
+                          </button>
+                          <button
+                            type="button"
+                            @click="openStudentDetailModal(stu, 'results'); studentActionMenuOpen = null"
+                            class="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            View Results
+                          </button>
+                          <hr class="my-1 border-slate-100">
+                          <button
+                            type="button"
+                            @click="toggleStudentStatus(stu); studentActionMenuOpen = null"
+                            :class="(stu.enrollmentStatus || 'Enrolled') === 'Enrolled' ? 'text-red-600' : 'text-emerald-600'"
+                            class="w-full px-3 py-2 text-left text-xs font-medium hover:bg-slate-50"
+                          >
+                            {{ (stu.enrollmentStatus || 'Enrolled') === 'Enrolled' ? 'Deactivate' : 'Activate' }}
+                          </button>
+                        </div>
+                      </div>
                     </td>
                   </tr>
                 </tbody>
               </table>
+              <div v-if="filteredStudentsDirectory.length === 0" class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl mt-3">
+                No students match the selected filters.
+              </div>
             </div>
           </div>
         </div>
 
         <!-- TAB: ASSESSMENTS -->
         <div v-if="activeTab === 'assessments'" class="space-y-6">
+          <!-- Assessment Monitoring Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+            <KpiSparkCard
+              label="Total Assessments"
+              :value="assessmentStats.total"
+              subtext="Across all departments"
+              :trend="assessmentStats.trend"
+              trendType="up"
+              color="#4F46E5"
+              :sparkline="[12, 15, 18, 22, 24, 28]"
+            />
+            <KpiSparkCard
+              label="Active (Live + Published)"
+              :value="assessmentStats.active"
+              subtext="Currently running"
+              trend="+3 this week"
+              trendType="up"
+              color="#10B981"
+              :sparkline="[5, 7, 8, 9, 11, 12]"
+            />
+            <KpiSparkCard
+              label="Upcoming (Scheduled)"
+              :value="assessmentStats.upcoming"
+              subtext="Ready to launch"
+              trend="2 pending review"
+              trendType="warning"
+              color="#0EA5E9"
+              :sparkline="[2, 3, 3, 4, 4, 5]"
+            />
+            <KpiSparkCard
+              label="Completed (Closed)"
+              :value="assessmentStats.completed"
+              subtext="Graded & archived"
+              trend="+8 this month"
+              trendType="up"
+              color="#8B5CF6"
+              :sparkline="[8, 10, 12, 15, 17, 19]"
+            />
+            <KpiSparkCard
+              label="Submission Rate"
+              :value="assessmentStats.completionRate + '%'"
+              subtext="Avg. completion"
+              :trend="assessmentStats.rateTrend"
+              trendType="up"
+              color="#F59E0B"
+              :sparkline="[72, 75, 78, 80, 81, 83]"
+            />
+            <KpiSparkCard
+              label="Draft/Archived"
+              :value="assessmentStats.draftArchived"
+              subtext="In preparation / stored"
+              trend="Review needed"
+              trendType="neutral"
+              color="#64748B"
+              :sparkline="[4, 4, 5, 6, 6, 7]"
+            />
+          </div>
+
+          <!-- Assessment Activity by Department & Filters -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-3">
-              <div class="flex items-center justify-between">
-                <div>
-                  <h3 class="text-[16px] leading-[24px] font-semibold tracking-[-0.01em] text-[#0F172A]">Assessment Lifecycle</h3>
-                  <p class="text-xs text-slate-500">Created, published, and completed institution-wide</p>
-                </div>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">Live Sync</span>
+            <!-- Left: Filters & Search -->
+            <div class="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-4">
+              <div>
+                <h3 class="text-[16px] leading-[24px] font-semibold tracking-[-0.01em] text-[#0F172A]">Assessment Filters</h3>
+                <p class="text-xs text-slate-500">Search and filter assessments institution-wide</p>
               </div>
-              <BarChart :items="assessmentActivityBars" primaryColor="#10B981" secondaryColor="#34D399" valueSuffix=" items" />
+
+              <div class="space-y-3">
+                <!-- Search -->
+                <div class="relative">
+                  <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                  <input
+                    v-model="assessmentSearchQuery"
+                    type="text"
+                    placeholder="Search title, course, teacher..."
+                    class="w-full h-[38px] pl-10 pr-4 py-2 rounded-lg border border-slate-200 text-xs bg-white outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  />
+                </div>
+
+                <!-- Department Filter -->
+                <div>
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Department</label>
+                  <select v-model="assessmentDeptFilter" class="w-full h-[36px] px-3 rounded-lg border border-slate-200 text-xs bg-white outline-none focus:border-indigo-500">
+                    <option value="ALL">All Departments</option>
+                    <option>Computer Science</option>
+                    <option>Software Engineering</option>
+                    <option>Electrical Engineering</option>
+                    <option>Mechanical Technology</option>
+                    <option>Civil Technology</option>
+                    <option>Artificial Intelligence</option>
+                  </select>
+                </div>
+
+                <!-- Course Filter -->
+                <div>
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Course</label>
+                  <select v-model="assessmentCourseFilter" class="w-full h-[36px] px-3 rounded-lg border border-slate-200 text-xs bg-white outline-none focus:border-indigo-500">
+                    <option value="ALL">All Courses</option>
+                    <option v-for="c in filteredCoursesForFilter" :key="c.code" :value="c.code">{{ c.code }} - {{ c.name }}</option>
+                  </select>
+                </div>
+
+                <!-- Teacher Filter -->
+                <div>
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Teacher</label>
+                  <select v-model="assessmentTeacherFilter" class="w-full h-[36px] px-3 rounded-lg border border-slate-200 text-xs bg-white outline-none focus:border-indigo-500">
+                    <option value="ALL">All Teachers</option>
+                    <option v-for="t in filteredTeachersForFilter" :key="t.email" :value="t.full_name">{{ t.full_name }} ({{ t.department }})</option>
+                  </select>
+                </div>
+
+                <!-- Status Filter -->
+                <div>
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Status</label>
+                  <select v-model="assessmentStatusFilter" class="w-full h-[36px] px-3 rounded-lg border border-slate-200 text-xs bg-white outline-none focus:border-indigo-500">
+                    <option value="ALL">All Statuses</option>
+                    <option value="Live">Live</option>
+                    <option value="Published">Published</option>
+                    <option value="Scheduled">Scheduled</option>
+                    <option value="Draft">Draft</option>
+                    <option value="Closed">Closed</option>
+                    <option value="Archived">Archived</option>
+                  </select>
+                </div>
+
+                <!-- Type Filter -->
+                <div>
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Type</label>
+                  <select v-model="assessmentTypeFilter" class="w-full h-[36px] px-3 rounded-lg border border-slate-200 text-xs bg-white outline-none focus:border-indigo-500">
+                    <option value="ALL">All Types</option>
+                    <option>Quiz</option>
+                    <option>Midterm</option>
+                    <option>Final</option>
+                    <option>Assignment</option>
+                  </select>
+                </div>
+
+                <!-- Date Range Filter -->
+                <div>
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Date Range</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input v-model="assessmentDateFrom" type="date" class="h-[36px] px-3 rounded-lg border border-slate-200 text-xs bg-white outline-none focus:border-indigo-500" placeholder="From" />
+                    <input v-model="assessmentDateTo" type="date" class="h-[36px] px-3 rounded-lg border border-slate-200 text-xs bg-white outline-none focus:border-indigo-500" placeholder="To" />
+                  </div>
+                </div>
+
+                <!-- Clear Filters -->
+                <button
+                  @click="clearAssessmentFilters"
+                  class="w-full h-[36px] px-3 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+                >
+                  Clear All Filters
+                </button>
+              </div>
+
+              <!-- Assessment Activity by Department Chart -->
+              <div class="pt-4 border-t border-slate-100 space-y-3">
+                <div>
+                  <h4 class="text-[14px] font-semibold text-[#0F172A]">Assessments by Department</h4>
+                  <p class="text-xs text-slate-500">Active + Published + Scheduled</p>
+                </div>
+                <BarChart
+                  :items="assessmentsByDeptBars"
+                  primaryColor="#4F46E5"
+                  secondaryColor="#818CF8"
+                  valueSuffix=" active"
+                  :max="20"
+                />
+              </div>
             </div>
 
-            <div class="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <!-- Right: Assessment List Table -->
+            <div class="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                 <div>
                   <h3 class="text-[16px] leading-[24px] font-semibold tracking-[-0.01em] text-[#0F172A]">University-Wide Assessments</h3>
-                  <p class="text-xs text-slate-500">Monitor published and scheduled quizzes across all courses</p>
+                  <p class="text-xs text-slate-500">{{ filteredAssessments.length }} assessments · {{ assessmentStats.total }} total</p>
                 </div>
-                <select v-model="assessmentStatusFilter" class="h-[36px] px-3 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 outline-none">
-                  <option value="ALL">All Statuses</option>
-                  <option value="Live">Live</option>
-                  <option value="Published">Published</option>
-                  <option value="Scheduled">Scheduled</option>
-                  <option value="Draft">Draft</option>
-                </select>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <select v-model="assessmentTableView" class="h-[36px] px-3 rounded-lg border border-slate-200 text-xs bg-white outline-none focus:border-indigo-500">
+                    <option value="table">Table View</option>
+                    <option value="cards">Card View</option>
+                  </select>
+                </div>
               </div>
-              <div class="overflow-x-auto max-h-72 overflow-y-auto">
+
+              <!-- Card View -->
+              <div v-if="assessmentTableView === 'cards'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div
+                  v-for="item in filteredAssessments"
+                  :key="item.id"
+                  class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-200 flex flex-col"
+                >
+                  <div class="flex items-start justify-between gap-2 mb-3">
+                    <div class="flex-1 min-w-0">
+                      <h4 class="text-sm font-bold text-slate-900 truncate">{{ item.title || 'Untitled Assessment' }}</h4>
+                      <div class="text-xs text-slate-500 font-mono mt-0.5">{{ item.course_code }} - {{ item.course_name }}</div>
+                    </div>
+                    <span :class="{
+                      'bg-emerald-50 text-emerald-700 border-emerald-200': (item.status || 'Active') === 'Live',
+                      'bg-indigo-50 text-indigo-700 border-indigo-200': (item.status || 'Active') === 'Published',
+                      'bg-sky-50 text-sky-700 border-sky-200': (item.status || 'Active') === 'Scheduled',
+                      'bg-slate-50 text-slate-700 border-slate-200': (item.status || 'Active') === 'Draft',
+                      'bg-amber-50 text-amber-700 border-amber-200': (item.status || 'Active') === 'Closed',
+                      'bg-violet-50 text-violet-700 border-violet-200': (item.status || 'Active') === 'Archived'
+                    }" class="px-2 py-0.5 rounded-full font-semibold border text-[10px] shrink-0 whitespace-nowrap">
+                      {{ item.status || 'Active' }}
+                    </span>
+                  </div>
+
+                  <div class="space-y-2 text-xs flex-1">
+                    <div class="flex items-center gap-2 text-slate-600">
+                      <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                      <span class="truncate font-medium">{{ item.department || 'Computer Science' }}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-600">
+                      <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0"/></svg>
+                      <span class="truncate font-medium">{{ item.teacher_name || 'TBD' }}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-600">
+                      <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/></svg>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono bg-slate-100 text-slate-700">{{ item.type || 'Quiz' }}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-600">
+                      <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                      <span class="font-mono font-bold text-emerald-700">{{ item.total_marks || 0 }} Marks</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-600">
+                      <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H2v-2a4 4 0 014-4h6a4 4 0 014 4v2M12 11a4 4 0 100-8 4 4 0 000 8zm6-2a3 3 0 100-6 3 3 0 000 6z"/></svg>
+                      <span class="font-mono font-medium">{{ item.assigned_students || 0 }} Students</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-600">
+                      <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+                      <span class="font-mono font-medium">{{ item.submissions || 0 }} Submissions</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-600">
+                      <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                      <span class="font-mono font-medium">{{ item.deadline || 'Not set' }}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-600">
+                      <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                      <span class="text-[10px] font-mono text-slate-500">{{ item.questions_count || 0 }} Questions</span>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100">
+                      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div
+                          class="h-full bg-emerald-600 rounded-full transition-all duration-500"
+                          :style="{ width: (item.assigned_students > 0 ? ((item.submissions || 0) / item.assigned_students * 100) : 0) + '%' }"
+                        ></div>
+                      </div>
+                      <div class="flex items-center justify-between text-[10px] text-slate-500 pt-0.5">
+                        <span>Completion Rate</span>
+                        <span class="font-bold text-emerald-700">
+                          {{ item.assigned_students > 0 ? Math.round(((item.submissions || 0) / item.assigned_students) * 100) : 0 }}%
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="pt-3 mt-auto border-t border-slate-100 flex flex-wrap gap-2">
+                    <button
+                      @click.stop="openAssessmentDetailModal(item)"
+                      class="flex-1 min-w-[90px] px-2.5 py-1.5 text-[10px] font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors flex items-center justify-center gap-1.5"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                      View Assessment
+                    </button>
+                    <button
+                      @click.stop="openCourseFromAssessment(item)"
+                      class="flex-1 min-w-[90px] px-2.5 py-1.5 text-[10px] font-semibold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors flex items-center justify-center gap-1.5"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5V5a2 2 0 012-2h14v14H6.5a2.5 2.5 0 00-2.5 2.5z"/></svg>
+                      View Course
+                    </button>
+                    <button
+                      @click.stop="openTeacherFromAssessment(item)"
+                      class="flex-1 min-w-[90px] px-2.5 py-1.5 text-[10px] font-semibold text-amber-600 bg-amber-50 hover:bg-amber-100 rounded-lg transition-colors flex items-center justify-center gap-1.5"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0"/></svg>
+                      View Teacher
+                    </button>
+                    <button
+                      @click.stop="openSubmissionStatsFromAssessment(item)"
+                      class="flex-1 min-w-[90px] px-2.5 py-1.5 text-[10px] font-semibold text-violet-600 bg-violet-50 hover:bg-violet-100 rounded-lg transition-colors flex items-center justify-center gap-1.5"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                      Submissions
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Table View -->
+              <div v-else class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                   <thead>
-                    <tr class="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                      <th class="py-2.5 px-3">Course</th>
-                      <th class="py-2.5 px-3">Status</th>
-                      <th class="py-2.5 px-3">Created</th>
+                    <tr class="border-b border-slate-200 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-2.5 px-2">Title</th>
+                      <th class="py-2.5 px-2">Course</th>
+                      <th class="py-2.5 px-2 hidden md:table-cell">Department</th>
+                      <th class="py-2.5 px-2 hidden md:table-cell">Teacher</th>
+                      <th class="py-2.5 px-2 hidden lg:table-cell">Type</th>
+                      <th class="py-2.5 px-2 hidden lg:table-cell">Total Marks</th>
+                      <th class="py-2.5 px-2 hidden lg:table-cell">Assigned</th>
+                      <th class="py-2.5 px-2 hidden xl:table-cell">Submissions</th>
+                      <th class="py-2.5 px-2 hidden xl:table-cell">Completion</th>
+                      <th class="py-2.5 px-2 hidden xl:table-cell">Deadline</th>
+                      <th class="py-2.5 px-2">Status</th>
+                      <th class="py-2.5 px-2 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100 text-xs">
                     <tr v-for="item in filteredAssessments" :key="item.id" class="hover:bg-slate-50/70">
-                      <td class="py-2.5 px-3 font-mono font-bold text-indigo-700">{{ item.course_code || 'CS-401' }}</td>
-                      <td class="py-2.5 px-3">
-                        <span class="px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700">{{ item.status || 'Live' }}</span>
+                      <td class="py-2.5 px-2 font-semibold text-slate-900 truncate max-w-[200px]">{{ item.title || 'Untitled Assessment' }}</td>
+                      <td class="py-2.5 px-2 font-mono font-bold text-indigo-700">{{ item.course_code || 'CS-401' }}</td>
+                      <td class="py-2.5 px-2 text-slate-600 hidden md:table-cell">{{ item.department || 'Computer Science' }}</td>
+                      <td class="py-2.5 px-2 text-slate-600 hidden md:table-cell">{{ item.teacher_name || 'TBD' }}</td>
+                      <td class="py-2.5 px-2 text-slate-600 hidden lg:table-cell">{{ item.type || 'Quiz' }}</td>
+                      <td class="py-2.5 px-2 font-mono font-bold text-emerald-700 hidden lg:table-cell">{{ item.total_marks || 0 }}</td>
+                      <td class="py-2.5 px-2 text-slate-600 hidden lg:table-cell">{{ item.assigned_students || 0 }}</td>
+                      <td class="py-2.5 px-2 text-slate-600 hidden xl:table-cell">{{ item.submissions || 0 }}</td>
+                      <td class="py-2.5 px-2 hidden xl:table-cell">
+                        <div class="flex items-center gap-2">
+                          <div class="w-16 h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div
+                              class="h-full bg-emerald-600 rounded-full transition-all duration-500"
+                              :style="{ width: (item.assigned_students > 0 ? ((item.submissions || 0) / item.assigned_students * 100) : 0) + '%' }"
+                            ></div>
+                          </div>
+                          <span class="font-mono font-bold text-emerald-700 text-[10px]">{{ item.assigned_students > 0 ? Math.round(((item.submissions || 0) / item.assigned_students) * 100) : 0 }}%</span>
+                        </div>
                       </td>
-                      <td class="py-2.5 px-3 text-slate-500 font-mono">{{ (item.created_at || '').slice(0, 10) || 'Fall 2026' }}</td>
+                      <td class="py-2.5 px-2 text-slate-500 font-mono hidden xl:table-cell">{{ item.deadline || 'Not set' }}</td>
+                      <td class="py-2.5 px-2">
+                        <span :class="{
+                          'bg-emerald-50 text-emerald-700 border-emerald-200': (item.status || 'Active') === 'Live',
+                          'bg-indigo-50 text-indigo-700 border-indigo-200': (item.status || 'Active') === 'Published',
+                          'bg-sky-50 text-sky-700 border-sky-200': (item.status || 'Active') === 'Scheduled',
+                          'bg-slate-50 text-slate-700 border-slate-200': (item.status || 'Active') === 'Draft',
+                          'bg-amber-50 text-amber-700 border-amber-200': (item.status || 'Active') === 'Closed',
+                          'bg-violet-50 text-violet-700 border-violet-200': (item.status || 'Active') === 'Archived'
+                        }" class="px-2 py-0.5 rounded-full font-semibold border text-[10px]">
+                          {{ item.status || 'Active' }}
+                        </span>
+                      </td>
+                      <td class="py-2.5 px-2 text-right">
+                        <div class="relative inline-flex">
+                          <button
+                            @click.stop="openAssessmentDetailModal(item)"
+                            class="px-2.5 py-1.5 text-[10px] font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
+                          >
+                            View Assessment
+                          </button>
+                          <button
+                            @click.stop="openCourseFromAssessment(item)"
+                            class="px-2.5 py-1.5 text-[10px] font-semibold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors ml-1"
+                          >
+                            Course
+                          </button>
+                          <button
+                            @click.stop="openTeacherFromAssessment(item)"
+                            class="px-2.5 py-1.5 text-[10px] font-semibold text-amber-600 bg-amber-50 hover:bg-amber-100 rounded-lg transition-colors ml-1"
+                          >
+                            Teacher
+                          </button>
+                          <button
+                            @click.stop="openSubmissionStatsFromAssessment(item)"
+                            class="px-2.5 py-1.5 text-[10px] font-semibold text-violet-600 bg-violet-50 hover:bg-violet-100 rounded-lg transition-colors ml-1"
+                          >
+                            Submissions
+                          </button>
+                        </div>
+                      </td>
                     </tr>
                   </tbody>
                 </table>
+                <div v-if="filteredAssessments.length === 0" class="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl mt-3">
+                  No assessments match the selected filters.
+                </div>
               </div>
             </div>
           </div>
@@ -1367,14 +2732,211 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-3">
-              <h4 class="text-[15px] font-semibold text-[#0F172A]">AI Generation Usage by Department</h4>
-              <BarChart :items="aiUsageByDeptBars" primaryColor="#4F46E5" secondaryColor="#818CF8" valueSuffix=" runs" />
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-slate-500 uppercase tracking-wider">Total AI Generations Today</p>
+                  <p class="text-3xl font-bold text-[#0F172A] mt-1">{{ aiUsageSummary.todayCount }}</p>
+                </div>
+                <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+                  <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253a5.968 5.968 0 013.678 2.042 5.967 5.967 0 01-3.187 5.859A5.927 5.927 0 0112 12c.03 0.888.058 1.8 0.115 2.725 1.809-2.473 3.383-4.67 3.998-6.393.939.405 1.927.698 3.088.533 1.162-.165 2.29-.457 3.268-.643A13.913 13.913 0 0122 7.5c.088-.677-.04-1.333-.823-1.815a5.948 5.948 0 01-1.058-.045 5.957 5.957 0 01-.823-.515 5.934 5.934 0 01-.515-.823A5.968 5.968 0 0112 6.253z"/></svg>
+                </div>
+              </div>
             </div>
-            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-3">
-              <h4 class="text-[15px] font-semibold text-[#0F172A]">AI Generation Usage by Teacher</h4>
-              <BarChart :items="aiUsageByTeacherBars" primaryColor="#F59E0B" secondaryColor="#FBBF24" valueSuffix=" runs" />
+
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-slate-500 uppercase tracking-wider">Total AI Generations This Month</p>
+                  <p class="text-3xl font-bold text-[#0F172A] mt-1">{{ aiUsageSummary.thisMonth }}</p>
+                </div>
+                <div class="p-3 rounded-lg bg-indigo-50 border border-indigo-200">
+                  <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253a5.968 5.968 0 013.678 2.042 5.967 5.967 0 01-3.187 5.859A5.927 5.927 0 0112 12c.03 0.888.058 1.8 0.115 2.725 1.809-2.473 3.383-4.67 3.998-6.393.939.405 1.927.698 3.088.533 1.162-.165 2.29-.457 3.268-.643A13.913 13.913 0 0122 7.5c.088-.677-.04-1.333-.823-1.815a5.948 5.948 0 01-1.058-.045 5.957 5.957 0 01-.823-.515 5.934 5.934 0 01-.515-.823A5.968 5.968 0 0112 6.253z"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-slate-500 uppercase tracking-wider">Active Teachers Using AI</p>
+                  <p class="text-3xl font-bold text-[#0F172A] mt-1">{{ activeTeachersCount }}</p>
+                </div>
+                <div class="p-3 rounded-lg bg-amber-50 border border-amber-200">
+                  <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-slate-500 uppercase tracking-wider">Course with Most AI Activity</p>
+                  <p class="text-3xl font-bold text-[#0F172A] mt-1">{{ topCourseName }}</p>
+                </div>
+                <div class="p-3 rounded-lg bg-violet-50 border border-violet-200">
+                  <svg class="w-5 h-5 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 3h5m0 0L12 12m0 0L7 3m5 0H3"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-3">
+              <h4 class="text-[16px] font-semibold text-[#0F172A] mb-3">Department-wise AI Usage</h4>
+              <div class="space-y-3">
+                <div v-for="dept in deptUsageSummary" :key="dept.dept" class="flex items-center justify-between p-3 rounded-lg border border-slate-200">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">{{ dept.shortName }}</div>
+                    <div>
+                      <p class="font-medium text-slate-900">{{ dept.deptName }}</p>
+                      <p class="text-xs text-slate-500">{{ dept.teacherCount }} teachers</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <p class="font-semibold text-slate-700">{{ dept.totalGens }} gens</p>
+                    <p class="text-xs text-slate-400">{{ dept.activeUsers }} active</p>
+                  </div>
+                </div>
+                <div v-if="deptUsageSummary.length === 0" class="p-4 text-center text-slate-400 border border-dashed border-slate-200 rounded-xl">
+                  No department usage data available.
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-3">
+              <h4 class="text-[16px] font-semibold text-[#0F172A] mb-3">Usage Trend</h4>
+              <div class="h-64">
+                <div v-if="deptUsageTrend.length > 0">
+                  <BarChart :items="deptUsageTrend" primaryColor="#4F46E5" secondaryColor="#818CF8" valueSuffix=" gens" />
+                </div>
+                <div v-else class="h-full flex items-center justify-center text-slate-500">No trend data</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-3">
+              <h4 class="text-[16px] font-semibold text-[#0F172A] mb-3">Teacher-wise AI Usage</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-3 px-3">Teacher</th>
+                      <th class="py-3 px-3">Department</th>
+                      <th class="py-3 px-3">Course</th>
+                      <th class="py-3 px-3">Gens Today</th>
+                      <th class="py-3 px-3">Daily Quota</th>
+                      <th class="py-3 px-3">Last Generation</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-xs">
+                    <tr v-for="teacher in teacherUsage" :key="teacher.facultyId" class="hover:bg-slate-50/70">
+                      <td class="py-3 px-3 font-medium text-slate-900">{{ teacher.fullName }}</td>
+                      <td class="py-3 px-3 text-slate-600">{{ teacher.department }}</td>
+                      <td class="py-3 px-3 text-slate-600">{{ teacher.courseName }}</td>
+                      <td class="py-3 px-3 font-mono font-bold text-emerald-600">{{ teacher.gensToday }}</td>
+                      <td class="py-3 px-3">{{ teacher.quotaRemaining }} / {{ teacher.dailyQuota }}</td>
+                      <td class="py-3 px-3 text-slate-500">{{ teacher.lastGenDate }}</td>
+                    </tr>
+                    <tr v-if="teacherUsage.length === 0">
+                      <td colspan="6" class="py-8 text-center text-slate-500">No teacher usage data</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-xs text-slate-500 mt-2">Showing teachers with active AI generation this period</p>
+            </div>
+
+            <div class="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-3">
+              <h4 class="text-[16px] font-semibold text-[#0F172A] mb-3">Usage by Course</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-3 px-3">Course</th>
+                      <th class="py-3 px-3">Total Generations</th>
+                      <th class="py-3 px-3">Unique Teachers</th>
+                      <th class="py-3 px-3">Daily Avg</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    <tr v-for="course in courseUsage" :key="course.code" class="hover:bg-slate-50/70">
+                      <td class="py-3 px-3 font-medium text-slate-900">{{ course.name || course.code }}</td>
+                      <td class="py-3 px-3 font-mono text-emerald-600">{{ course.totalGens }}</td>
+                      <td class="py-3 px-3">{{ course.uniqueTeachers }}</td>
+                      <td class="py-3 px-3">{{ course.dailyAvg }}</td>
+                    </tr>
+                    <tr v-if="courseUsage.length === 0">
+                      <td colspan="4" class="py-8 text-center text-slate-500">No course usage data</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-4">
+              <h4 class="text-[16px] font-semibold text-[#0F172A] mb-4">Daily Quota Policy</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <p class="text-sm text-slate-600 mb-1">Per Course Daily Limit</p>
+                  <p class="font-medium text-slate-900" v-if="subscriptionPlan.dailyCourseLimit">
+                    {{ subscriptionPlan.dailyCourseLimit }} generations per course per day
+                  </p>
+                  <p class="text-sm text-amber-600 mt-1" v-else>
+                    No daily limit enforced
+                  </p>
+                </div>
+                <div>
+                  <p class="text-sm text-slate-600 mb-1">Semester Allocation</p>
+                  <p class="font-medium text-slate-900">{{ aiUsageSummary.totalAllocation || subscriptionPlan.semesterAllocation }} AI runs per semester</p>
+                </div>
+              </div>
+
+              <div>
+                <p class="text-sm text-slate-600 mb-1">Reset Time</p>
+                <p class="font-medium text-slate-900">Daily quota resets at {{ dailyResetTime }} daily</p>
+                <p class="text-sm text-amber-600">Semester quota resets on {{ semesterResetDate }}</p>
+              </div>
+
+              <div>
+                <p class="text-sm text-slate-600 mb-1">Usage Information</p>
+                <ul class="list-disc list-inside text-slate-500 space-y-1">
+                  <li>AI generation counts are tracked per course per day</li>
+                  <li>Exceeding daily limits will block further generations until reset</li>
+                  <li>Aggregate-only mode restricts administrative reports to anonymized data</li>
+                  <li>All usage is logged for compliance and optimization</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-4">
+              <h4 class="text-[16px] font-semibold text-[#0F172A] mb-4">Usage Metrics Overview</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <p class="text-sm text-slate-600 mb-1">Total This Month</p>
+                  <p class="font-bold text-2xl text-[#0F172A]">{{ aiUsageSummary.thisMonth }}</p>
+                </div>
+                <div>
+                  <p class="text-sm text-slate-600 mb-1">Remaining This Month</p>
+                  <p class="font-bold text-2xl text-emerald-600">{{ aiUsageSummary.remainingAllocation }}</p>
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <p class="text-sm text-slate-600 mb-1">Generation Trend</p>
+                <div class="h-24">
+                  <LineAreaChart :items="activeAiTrendSeries" lineColor="#4F46E5" valueSuffix=" runs" :max="80" />
+                </div>
+              </div>
+
+              <div class="mt-4 pt-4 border-t border-slate-200">
+                <p class="text-sm text-slate-600">Active AI Users</p>
+                <p class="font-bold text-2xl text-indigo-600">{{ activeAiUsersCount }}</p>
+              </div>
             </div>
           </div>
         </div>
@@ -1493,6 +3055,8 @@
               <span v-else-if="activeModal === 'assign-teacher' && selectedCourse">Assign Teacher — {{ selectedCourse.code }}</span>
               <span v-else-if="activeModal === 'invite'">Invite Faculty Member</span>
               <span v-else-if="activeModal === 'students'">Enrolled Students Directory</span>
+              <span v-else-if="activeModal === 'student-detail' && selectedCourseForStudents">Student Profile — {{ selectedCourseForStudents.full_name || selectedCourseForStudents.name }}</span>
+              <span v-else-if="activeModal === 'assessment-detail' && selectedAssessment">{{ selectedAssessment.title }}</span>
               <span v-else-if="activeModal === 'subscription'">Manage Institutional Subscription</span>
             </h3>
             <p class="text-xs text-slate-500">AutoQuiz Pro • PTUT University Governance</p>
@@ -2450,26 +4014,431 @@
           </div>
         </div>
 
-        <!-- Invite Teacher -->
-        <form v-else-if="activeModal === 'invite'" @submit.prevent="sendInvite().then(() => closeQuickModal())" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Faculty Email</label>
-            <input type="email" v-model="inviteEmail" required placeholder="faculty.name@ptut.edu.pk" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm outline-none focus:border-amber-500" />
+        <!-- Teacher Full Details, Edit, Courses, Assessments, AI Usage, Students Modal -->
+        <div v-else-if="activeModal === 'teacher-detail' && selectedCourse" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                v-for="tab in [
+                  { id: 'overview', label: 'Teacher Profile' },
+                  { id: 'edit', label: 'Edit Profile' },
+                  { id: 'courses', label: 'Assigned Courses (' + (selectedTeacherCourses?.length || 0) + ')' },
+                  { id: 'assessments', label: 'Assessment Activity' },
+                  { id: 'ai-usage', label: 'AI Usage' },
+                  { id: 'students', label: 'Students' }
+                ]"
+                :key="tab.id"
+                type="button"
+                @click="courseModalTab = tab.id"
+                :class="courseModalTab === tab.id ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+              >
+                {{ tab.label }}
+              </button>
+            </div>
+            <button
+              type="button"
+              @click="toggleTeacherStatus(selectedCourse)"
+              :class="(selectedCourse.status || 'Active') === 'Active' ? 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors"
+            >
+              {{ (selectedCourse.status || 'Active') === 'Active' ? 'Deactivate Teacher' : 'Activate Teacher' }}
+            </button>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Department</label>
-            <select v-model="inviteDepartment" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-amber-500">
-              <option>Computer Science & IT</option>
-              <option>Software Engineering</option>
-              <option>Electrical Engineering</option>
-              <option>Mechanical Technology</option>
-            </select>
+
+          <!-- Sub-tab: Teacher Overview -->
+          <div v-if="courseModalTab === 'overview'" class="space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 col-span-2">
+                <div class="text-[11px] text-slate-500">Full Name</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">{{ selectedCourse.full_name || selectedCourse.name }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">Faculty ID</div>
+                <div class="text-sm font-bold font-mono text-amber-700 mt-0.5">{{ selectedCourse.facultyId || 'TCH-' + (selectedCourse.email?.split('@')[0] || '000') }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">Account Status</div>
+                <div class="text-sm font-bold mt-0.5" :class="(selectedCourse.status || 'Active') === 'Active' ? 'text-emerald-700' : 'text-slate-600'">{{ selectedCourse.status || 'Active' }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 col-span-2">
+                <div class="text-[11px] text-slate-500">Department</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">{{ selectedCourse.department || 'Computer Science' }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">Designation</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">{{ selectedCourse.role || 'teacher' }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">Email</div>
+                <div class="text-xs font-mono text-slate-700 mt-0.5 truncate">{{ selectedCourse.email }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 col-span-2">
+                <div class="text-[11px] text-slate-500">Total Students</div>
+                <div class="text-sm font-bold font-mono text-slate-900 mt-0.5">{{ selectedCourse.totalStudents || 0 }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">Assessments Created</div>
+                <div class="text-sm font-bold font-mono text-violet-700 mt-0.5">{{ selectedCourse.assessmentsCreated || 0 }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">AI Generations Used</div>
+                <div class="text-sm font-bold font-mono text-indigo-700 mt-0.5">{{ selectedCourse.aiGenerationsUsed || 0 }}</div>
+              </div>
+            </div>
+
+            <!-- Assigned Courses -->
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <div class="text-xs font-semibold text-slate-600">Assigned Courses</div>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">{{ selectedTeacherCourses?.length || 0 }} Courses</span>
+              </div>
+              <div class="divide-y divide-slate-100 max-h-48 overflow-y-auto">
+                <div v-for="c in selectedTeacherCourses" :key="c.code" class="p-2.5 flex items-center justify-between text-xs">
+                  <div>
+                    <span class="font-mono font-bold text-indigo-700 mr-2">{{ c.code }}</span>
+                    <span class="font-semibold text-slate-900">{{ c.name }}</span>
+                    <span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">{{ c.enrolledStudents ?? 0 }} Students</span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-700">{{ c.status || 'Active' }}</span>
+                </div>
+                <div v-if="(selectedTeacherCourses || []).length === 0" class="p-4 text-center text-xs text-slate-500">No courses assigned to this teacher yet.</div>
+              </div>
+            </div>
+
+            <!-- Assessment Activity -->
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <div class="text-xs font-semibold text-slate-600">Recent Assessment Activity</div>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700">{{ selectedCourse.assessmentsCreated || 0 }} Total</span>
+              </div>
+              <div class="divide-y divide-slate-100 max-h-48 overflow-y-auto">
+                <div v-for="(asm, idx) in selectedTeacherAssessmentActivity" :key="idx" class="p-2.5 flex items-center justify-between text-xs">
+                  <span class="text-slate-700">{{ asm.title }}</span>
+                  <span class="text-[11px] font-mono text-slate-400 shrink-0">{{ asm.time }}</span>
+                </div>
+                <div v-if="(selectedTeacherAssessmentActivity || []).length === 0" class="p-4 text-center text-xs text-slate-500">No recent assessment activity.</div>
+              </div>
+            </div>
+
+            <!-- AI Usage -->
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <div class="text-xs font-semibold text-slate-600">AI Generation Usage</div>
+                <span class="text-[11px] font-bold text-indigo-700">{{ selectedCourse.aiGenerationsUsed || 0 }} / {{ subscriptionPlan.dailyCourseLimit }} daily per course</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                <div
+                  class="h-full bg-indigo-600 rounded-full transition-all duration-500"
+                  :style="{ width: Math.min(100, ((selectedCourse.aiGenerationsUsed || 0) / (subscriptionPlan.dailyCourseLimit * 10)) * 100) + '%' }"
+                ></div>
+              </div>
+              <div class="text-xs text-slate-500 mt-1">Semester: {{ selectedCourse.aiGenerationsUsed || 0 }} runs used</div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-900">Recent Activity</span>
+                <span class="text-[11px] text-slate-400">Latest updates</span>
+              </div>
+              <div class="divide-y divide-slate-100">
+                <div v-for="(act, idx) in selectedTeacherRecentActivity" :key="idx" class="p-2 flex items-center justify-between gap-2 text-xs">
+                  <span class="text-slate-700">{{ act.title }}</span>
+                  <span class="text-[11px] font-mono text-slate-400 shrink-0">{{ act.time }}</span>
+                </div>
+              </div>
+            </div>
           </div>
+
+          <!-- Sub-tab: Edit Profile -->
+          <form v-else-if="courseModalTab === 'edit'" @submit.prevent="saveTeacherEdit" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Faculty ID</label>
+                <input v-model="teacherEditForm.facultyId" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm outline-none focus:border-amber-500" readonly />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                <select v-model="teacherEditForm.status" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-amber-500">
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                  <option value="On Leave">On Leave</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+              <input v-model="teacherEditForm.full_name" required class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm outline-none focus:border-amber-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+                <input v-model="teacherEditForm.email" type="email" required class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Role</label>
+                <select v-model="teacherEditForm.role" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-amber-500">
+                  <option value="teacher">Teacher</option>
+                  <option value="professor">Professor</option>
+                  <option value="associate_professor">Associate Professor</option>
+                  <option value="assistant_professor">Assistant Professor</option>
+                  <option value="lecturer">Lecturer</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Department</label>
+              <select v-model="teacherEditForm.department" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-amber-500">
+                <option>Computer Science</option>
+                <option>Software Engineering</option>
+                <option>Electrical Engineering</option>
+                <option>Mechanical Technology</option>
+                <option>Civil Technology</option>
+                <option>Artificial Intelligence</option>
+              </select>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" @click="courseModalTab = 'overview'" class="h-[38px] px-4 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600">Cancel</button>
+              <button type="submit" class="h-[38px] px-5 rounded-lg bg-[#F59E0B] hover:bg-amber-600 text-white text-xs font-bold">Save Changes</button>
+            </div>
+          </form>
+
+          <!-- Sub-tab: Assigned Courses -->
+          <div v-else-if="courseModalTab === 'courses'" class="space-y-4">
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-900">All Assigned Courses</span>
+                <button type="button" @click="openAssignCoursesModal(selectedCourse)" class="h-[32px] px-3 rounded-lg bg-[#F59E0B] hover:bg-amber-600 text-white text-xs font-bold transition-colors">+ Assign Course</button>
+              </div>
+              <div class="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+                <div v-for="c in selectedTeacherCourses" :key="c.code" class="p-3 flex items-center justify-between text-xs">
+                  <div>
+                    <span class="font-mono font-bold text-indigo-700 mr-2">{{ c.code }}</span>
+                    <span class="font-semibold text-slate-900">{{ c.name }}</span>
+                    <span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">{{ c.enrolledStudents ?? 0 }} Students</span>
+                    <span class="ml-2 px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 font-semibold">{{ c.assessmentCount || 0 }} Assessments</span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700">{{ c.status || 'Active' }}</span>
+                </div>
+                <div v-if="(selectedTeacherCourses || []).length === 0" class="p-4 text-center text-xs text-slate-500">No courses assigned. Click "+ Assign Course" to add.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: Assessment Activity -->
+          <div v-else-if="courseModalTab === 'assessments'" class="space-y-4">
+            <div class="p-4 rounded-lg border border-slate-200 bg-white space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900">Assessment Statistics</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700">Fall 2026</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="p-2 rounded bg-slate-50">
+                  <div class="text-sm font-bold text-slate-900">{{ selectedCourse.assessmentsCreated || 0 }}</div>
+                  <div class="text-[10px] text-slate-500">Created</div>
+                </div>
+                <div class="p-2 rounded bg-slate-50">
+                  <div class="text-sm font-bold text-emerald-700">{{ selectedTeacherActiveAssessments }}</div>
+                  <div class="text-[10px] text-slate-500">Published</div>
+                </div>
+                <div class="p-2 rounded bg-slate-50">
+                  <div class="text-sm font-bold text-amber-700">{{ selectedTeacherTotalSubmissions }}</div>
+                  <div class="text-[10px] text-slate-500">Submissions</div>
+                </div>
+              </div>
+            </div>
+            <div class="divide-y divide-slate-100 border border-slate-200 rounded-lg max-h-64 overflow-y-auto">
+              <div v-for="asm in selectedTeacherAssessmentActivity" :key="asm.id || asm.title" class="p-3 flex items-center justify-between text-xs">
+                <div>
+                  <div class="font-semibold text-slate-900">{{ asm.title || 'Assessment' }}</div>
+                  <div class="text-[11px] text-slate-500 font-mono">{{ asm.course_code || '—' }} • {{ asm.time }}</div>
+                </div>
+                <span
+                  :class="asm.status === 'Live' ? 'bg-emerald-50 text-emerald-700' : asm.status === 'Published' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'"
+                  class="px-2.5 py-0.5 rounded-full font-semibold"
+                >
+                  {{ asm.status || 'Live' }}
+                </span>
+              </div>
+              <div v-if="(selectedTeacherAssessmentActivity || []).length === 0" class="p-4 text-center text-xs text-slate-500">No assessment activity recorded yet.</div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: AI Usage -->
+          <div v-else-if="courseModalTab === 'ai-usage'" class="space-y-4">
+            <div class="p-4 rounded-lg border border-slate-200 bg-white space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-semibold text-slate-900">AI Generations Used This Semester</div>
+                  <div class="text-sm font-bold text-indigo-700 mt-0.5">{{ selectedCourse.aiGenerationsUsed || 0 }}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs text-slate-500">Daily Limit / Course</div>
+                  <div class="text-sm font-bold font-mono text-slate-900 mt-0.5">{{ subscriptionPlan.dailyCourseLimit }}</div>
+                </div>
+              </div>
+              <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                <div
+                  class="h-full bg-indigo-600 rounded-full transition-all duration-500"
+                  :style="{ width: Math.min(100, ((selectedCourse.aiGenerationsUsed || 0) / 50) * 100) + '%' }"
+                ></div>
+              </div>
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span>0 runs</span>
+                <span>50 runs (quota)</span>
+              </div>
+            </div>
+            <div class="p-4 rounded-lg border border-slate-200 bg-white space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900">AI Usage by Course</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Current Semester</span>
+              </div>
+              <div class="divide-y divide-slate-100">
+                <div v-for="c in selectedTeacherCourses" :key="c.code" class="p-2.5 flex items-center justify-between text-xs">
+                  <span class="font-mono font-bold text-indigo-700">{{ c.code }}</span>
+                  <div class="flex items-center gap-2">
+                    <div class="w-24 h-2 bg-slate-200 rounded-full overflow-hidden">
+                      <div class="h-full bg-indigo-600 rounded-full" :style="{ width: (Math.random() * 100) + '%' }"></div>
+                    </div>
+                    <span class="font-mono font-semibold text-indigo-700">{{ Math.floor(Math.random() * 15) }} runs</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: Students -->
+          <div v-else-if="courseModalTab === 'students'" class="space-y-4">
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="text-xs font-semibold text-slate-600 mb-2">Students in Assigned Courses</div>
+              <div class="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+                <div v-for="stu in selectedTeacherStudents" :key="stu.email" class="p-2.5 flex items-center justify-between text-xs">
+                  <div>
+                    <div class="font-semibold text-slate-900">{{ stu.full_name || stu.name }}</div>
+                    <div class="text-slate-500 font-mono">{{ stu.email }}</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700">{{ stu.enrollmentStatus || 'Enrolled' }}</span>
+                </div>
+                <div v-if="(selectedTeacherStudents || []).length === 0" class="p-4 text-center text-xs text-slate-500">No students enrolled in this teacher's courses.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Invite Teacher - Enhanced with Invitation Code System -->
+        <div v-else-if="activeModal === 'invite'" class="space-y-3">
+          <div class="p-4 rounded-lg bg-amber-50 border border-amber-200">
+            <div class="flex items-center gap-2 text-xs text-amber-800 mb-3">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span class="font-semibold">New Teacher Invitation System</span>
+            </div>
+            <p class="text-xs text-amber-700">Generate a secure invitation code for the teacher. The code will be valid for the selected duration and can only be used once. Admin can revoke or resend codes at any time.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+              <input type="text" v-model="inviteFullName" placeholder="e.g. Dr. John Smith" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm outline-none focus:border-amber-500" required />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+              <input type="email" v-model="inviteEmail" placeholder="faculty.name@ptut.edu.pk" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm outline-none focus:border-amber-500" required />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Faculty ID (auto-generated)</label>
+              <input type="text" v-model="inviteFacultyId" placeholder="TCH-CS-003" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm outline-none focus:border-amber-500 bg-slate-50" readonly />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Department</label>
+              <select v-model="inviteDepartment" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-amber-500">
+                <option>Computer Science</option>
+                <option>Software Engineering</option>
+                <option>Electrical Engineering</option>
+                <option>Mechanical Technology</option>
+                <option>Civil Technology</option>
+                <option>Artificial Intelligence</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Designation</label>
+              <select v-model="inviteDesignation" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-amber-500">
+                <option value="teacher">Teacher</option>
+                <option value="professor">Professor</option>
+                <option value="associate_professor">Associate Professor</option>
+                <option value="assistant_professor">Assistant Professor</option>
+                <option value="lecturer">Lecturer</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Assign Courses (Optional)</label>
+              <div class="flex flex-wrap gap-2">
+                <label v-for="c in institutionalCourses" :key="c.code" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs cursor-pointer hover:border-amber-300 transition-colors">
+                  <input type="checkbox" v-model="inviteCourses" :value="c.code" class="w-4 h-4 text-amber-600 border-slate-300 rounded focus:ring-amber-500" />
+                  <span>{{ c.code }} - {{ c.name }}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-semibold text-slate-600">Code Expiry Duration</label>
+              <span class="text-xs text-slate-400">Code is single-use and expires after this time</span>
+            </div>
+            <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+              <button
+                v-for="opt in inviteExpiryOptions"
+                :key="opt.value"
+                type="button"
+                @click="inviteExpiry = opt.value"
+                :class="inviteExpiry === opt.value ? 'bg-white text-amber-700 shadow-xs font-semibold' : 'text-slate-500 hover:text-slate-900'"
+                class="px-3 py-1.5 rounded-md text-xs transition-colors"
+              >
+                {{ opt.label }}
+              </button>
+            </div>
+          </div>
+
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" @click="closeQuickModal" class="h-[38px] px-4 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600">Cancel</button>
-            <button type="submit" class="h-[38px] px-5 rounded-lg bg-[#F59E0B] hover:bg-amber-600 text-white text-xs font-bold">Send Invite Link</button>
+            <button type="button" @click="generateInviteCode" class="h-[38px] px-5 rounded-lg bg-[#F59E0B] hover:bg-amber-600 text-white text-xs font-bold" :disabled="generatingInvite">
+              {{ generatingInvite ? 'Generating...' : 'Generate Invitation Code' }}
+            </button>
           </div>
-        </form>
+
+          <!-- Show generated code -->
+          <div v-if="generatedInviteCode" class="p-4 rounded-lg bg-emerald-50 border border-emerald-200 animate-slide-in">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-emerald-800">Invitation Code Generated</span>
+              <span class="text-[10px] text-emerald-600">{{ inviteExpiryHours }} hour{{ inviteExpiryHours > 1 ? 's' : '' }} expiry</span>
+            </div>
+            <div class="flex items-center gap-2 mb-3">
+              <code class="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-lg font-bold text-lg text-amber-800 tracking-widest letter-spacing-widest font-mono">{{ generatedInviteCode }}</code>
+              <button
+                type="button"
+                @click="copyInviteCode"
+                class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg transition-colors"
+              >
+                Copy
+              </button>
+            </div>
+            <div class="text-xs text-emerald-700 space-y-1">
+              <p v-if="inviteEmailSent">Email sent to <strong>{{ inviteEmail }}</strong> (check Spam or Promotions if not in Primary Inbox)</p>
+              <p v-else class="text-amber-700">Email not delivered ({{ inviteEmailError || 'SMTP error' }}). Share this code with <strong>{{ inviteEmail }}</strong> manually.</p>
+              <p>Teacher will enter this code with their email on the Faculty Sign In page</p>
+              <p class="text-amber-600">⚠ Code is single-use • Expires in {{ inviteExpiryHours }} hour{{ inviteExpiryHours > 1 ? 's' : '' }} • Admin can revoke anytime</p>
+            </div>
+            <div class="flex justify-end gap-2 mt-3">
+              <button type="button" @click="revokeInviteCode" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition-colors">
+                Revoke Code
+              </button>
+              <button type="button" @click="resetInviteForm" class="px-3 py-1.5 bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold rounded-lg transition-colors">
+                New Invitation
+              </button>
+            </div>
+          </div>
+        </div>
 
         <!-- View Students -->
         <div v-else-if="activeModal === 'students'" class="space-y-3">
@@ -2485,6 +4454,398 @@
           </div>
           <div class="flex justify-end pt-1">
             <button type="button" @click="closeQuickModal" class="h-[38px] px-4 rounded-lg bg-[#0F172A] text-white text-xs font-semibold">Done</button>
+          </div>
+        </div>
+
+        <!-- Register New Student -->
+        <div v-if="showRegisterStudent" class="space-y-3">
+          <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">Register New Student</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="text-[10px] font-semibold text-slate-500 uppercase">Full Name</label>
+              <input v-model="newStudent.full_name" type="text" placeholder="Ahmed Khan" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-semibold text-slate-500 uppercase">Student ID</label>
+              <input v-model="newStudent.studentId" type="text" placeholder="CS-2023-001" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm font-mono outline-none focus:border-emerald-500" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-semibold text-slate-500 uppercase">Email</label>
+              <input v-model="newStudent.email" type="email" placeholder="ahmed.khan@ptut.edu.pk" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-semibold text-slate-500 uppercase">Department</label>
+              <select v-model="newStudent.department" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-emerald-500">
+                <option>Computer Science</option>
+                <option>Software Engineering</option>
+                <option>Electrical Engineering</option>
+                <option>Mechanical Technology</option>
+                <option>Civil Technology</option>
+                <option>Artificial Intelligence</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-semibold text-slate-500 uppercase">Program</label>
+              <select v-model="newStudent.program" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-emerald-500">
+                <option>BSCS</option>
+                <option>BSSE</option>
+                <option>BSAI</option>
+                <option>BSEE</option>
+                <option>BSET-M</option>
+                <option>BSET-C</option>
+                <option>MSCS</option>
+                <option>MSSE</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-semibold text-slate-500 uppercase">Semester</label>
+              <select v-model="newStudent.semester" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-emerald-500">
+                <option v-for="sem in studentSemesters" :key="sem" :value="sem">{{ sem }}</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-semibold text-slate-500 uppercase">Academic Session</label>
+              <select v-model="newStudent.academicSession" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-emerald-500">
+                <option v-for="ses in studentSessions" :key="ses" :value="ses">{{ ses }}</option>
+              </select>
+            </div>
+            <div class="space-y-1 sm:col-span-2">
+              <label class="text-[10px] font-semibold text-slate-500 uppercase">Enrollment Status</label>
+              <select v-model="newStudent.enrollmentStatus" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-emerald-500">
+                <option>Enrolled</option>
+                <option>Graduated</option>
+                <option>On Leave</option>
+                <option>Suspended</option>
+                <option>Withdrawn</option>
+              </select>
+            </div>
+          </div>
+          <div class="text-xs text-slate-500 mt-1">
+            Student will be able to sign in with their PTUT email. A profile is created automatically on first login.
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" @click="showRegisterStudent = false" class="h-[38px] px-4 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+            <button type="button" @click="registerStudent" class="h-[38px] px-5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Register Student</button>
+          </div>
+        </div>
+
+        <!-- Student Profile Detail Modal -->
+        <div v-else-if="activeModal === 'student-detail' && selectedCourseForStudents" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                v-for="tab in [
+                  { id: 'overview', label: 'Full Profile' },
+                  { id: 'edit', label: 'Edit Profile' },
+                  { id: 'enrollments', label: 'Enrolled Courses' },
+                  { id: 'assessments', label: 'View Assessments' },
+                  { id: 'results', label: 'View Results' }
+                ]"
+                :key="tab.id"
+                type="button"
+                @click="studentDetailTab = tab.id"
+                :class="studentDetailTab === tab.id ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+              >
+                {{ tab.label }}
+              </button>
+            </div>
+            <button
+              type="button"
+              @click="toggleStudentStatus(selectedCourseForStudents)"
+              :class="(selectedCourseForStudents.enrollmentStatus || 'Enrolled') === 'Enrolled' ? 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors"
+            >
+              {{ (selectedCourseForStudents.enrollmentStatus || 'Enrolled') === 'Enrolled' ? 'Deactivate Student' : 'Activate Student' }}
+            </button>
+          </div>
+
+          <!-- Student Info Header -->
+          <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 text-white rounded-2xl p-6 shadow-lg flex flex-wrap items-center justify-between gap-6">
+            <div class="flex items-center gap-5">
+              <div class="w-16 h-16 rounded-2xl bg-emerald-500 text-white flex items-center justify-center font-extrabold text-2xl shadow-lg border-2 border-emerald-400">
+                {{ (selectedCourseForStudents.full_name || selectedCourseForStudents.name || 'S').charAt(0) }}
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <h2 class="text-xl font-black text-white">{{ selectedCourseForStudents.full_name || selectedCourseForStudents.name }}</h2>
+                  <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold rounded-full">Student</span>
+                </div>
+                <p class="text-xs font-mono text-emerald-300">ID: {{ selectedCourseForStudents.studentId || selectedCourseForStudents.rollNo || 'N/A' }}</p>
+                <p class="text-xs text-slate-300">{{ selectedCourseForStudents.department || 'Computer Science' }} • {{ selectedCourseForStudents.program || 'BSCS' }}</p>
+                <p class="text-xs text-slate-400">Semester: {{ selectedCourseForStudents.semester || 'Fall 2026' }} • Session: {{ selectedCourseForStudents.academicSession || '2026-2027' }}</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <span class="px-3 py-1 bg-white/10 rounded-xl text-xs font-bold text-white border border-white/10">
+                {{ selectedCourseForStudents.enrollmentStatus || 'Enrolled' }}
+              </span>
+              <span class="px-3 py-1 bg-white/10 rounded-xl text-xs font-bold text-white border border-white/10">
+                CGPA {{ Number(selectedCourseForStudents.cgpa || 0).toFixed(2) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Sub-tab: Full Profile Overview -->
+          <div v-if="studentDetailTab === 'overview'" class="space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 col-span-2">
+                <div class="text-[11px] text-slate-500">Full Name</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">{{ selectedCourseForStudents.full_name || selectedCourseForStudents.name }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">Student ID</div>
+                <div class="text-sm font-bold font-mono text-emerald-700 mt-0.5">{{ selectedCourseForStudents.studentId || selectedCourseForStudents.rollNo || 'N/A' }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">Email</div>
+                <div class="text-xs font-mono text-slate-700 mt-0.5 truncate">{{ selectedCourseForStudents.email }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 col-span-2">
+                <div class="text-[11px] text-slate-500">Department</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">{{ selectedCourseForStudents.department || 'Computer Science' }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">Program</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">{{ selectedCourseForStudents.program || 'BSCS' }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">Semester</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">{{ selectedCourseForStudents.semester || 'Fall 2026' }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">Academic Session</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">{{ selectedCourseForStudents.academicSession || '2026-2027' }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 col-span-2">
+                <div class="text-[11px] text-slate-500">Roll Number</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5 font-mono">{{ selectedCourseForStudents.rollNo || selectedCourseForStudents.studentId || 'N/A' }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 col-span-2">
+                <div class="text-[11px] text-slate-500">Enrollment Status</div>
+                <span :class="(selectedCourseForStudents.enrollmentStatus || 'Enrolled') === 'Enrolled' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : (selectedCourseForStudents.enrollmentStatus || 'Enrolled') === 'Graduated' ? 'bg-indigo-50 text-indigo-700 border-indigo-100' : 'bg-slate-100 text-slate-600 border-slate-200'"
+                  class="px-2 py-0.5 rounded-full text-xs font-semibold border inline-block mt-0.5">
+                  {{ selectedCourseForStudents.enrollmentStatus || 'Enrolled' }}
+                </span>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">CGPA</div>
+                <div class="text-sm font-bold text-emerald-700 mt-0.5 font-mono">{{ Number(selectedCourseForStudents.cgpa || 0).toFixed(2) }}</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">Batch</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5 font-mono">{{ selectedCourseForStudents.batch || selectedCourseForStudents.semester || 'Fall 2026' }}</div>
+              </div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h4 class="text-sm font-bold text-slate-900">Academic Summary</h4>
+                <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-full border border-emerald-200">Overview</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-100">
+                  <div class="text-[10px] text-emerald-600 font-semibold uppercase tracking-wider">Avg Marks</div>
+                  <div class="text-lg font-bold text-emerald-700 mt-0.5 font-mono tabular-nums">{{ Number(selectedCourseForStudents.averageMarks || selectedCourseForStudents.cgpa || 0).toFixed(2) }}%</div>
+                </div>
+                <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-100">
+                  <div class="text-[10px] text-emerald-600 font-semibold uppercase tracking-wider">Completion Rate</div>
+                  <div class="text-lg font-bold text-emerald-700 mt-0.5 font-mono tabular-nums">{{ Number(selectedCourseForStudents.assessmentCompletion || 0).toFixed(0) }}%</div>
+                </div>
+                <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-100">
+                  <div class="text-[10px] text-emerald-600 font-semibold uppercase tracking-wider">Enrolled Courses</div>
+                  <div class="text-lg font-bold text-emerald-700 mt-0.5 font-mono tabular-nums">{{ Array.isArray(selectedCourseForStudents.enrolledCourses) ? selectedCourseForStudents.enrolledCourses.length : 0 }}</div>
+                </div>
+                <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-100">
+                  <div class="text-[10px] text-emerald-600 font-semibold uppercase tracking-wider">Assessments Taken</div>
+                  <div class="text-lg font-bold text-emerald-700 mt-0.5 font-mono tabular-nums">{{ Array.isArray(selectedCourseForStudents.assessments) ? selectedCourseForStudents.assessments.length : 0 }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h4 class="text-sm font-bold text-slate-900">Recent Academic Activity</h4>
+              </div>
+              <div class="space-y-3">
+                <div v-for="(activity, idx) in selectedCourseForStudents.recentActivity" :key="idx" class="flex items-start gap-3 p-3 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors">
+                  <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs shrink-0">
+                    📄
+                  </div>
+                  <div class="flex-1">
+                    <div class="text-sm font-semibold text-slate-900">{{ activity.title }}</div>
+                    <div class="text-[10px] text-slate-500 mt-0.5 font-mono">{{ activity.time }}</div>
+                  </div>
+                </div>
+                <div v-if="!selectedCourseForStudents.recentActivity || selectedCourseForStudents.recentActivity.length === 0" class="p-4 text-center text-xs text-slate-400">
+                  No recent academic activity recorded.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: Edit Profile -->
+          <div v-else-if="studentDetailTab === 'edit'" class="space-y-4">
+            <form class="space-y-4" @submit.prevent="saveStudentEdit">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase">Full Name</label>
+                  <input v-model="studentEditForm.full_name" type="text" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+                </div>
+                <div class="space-y-2">
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase">Student ID</label>
+                  <input v-model="studentEditForm.studentId" type="text" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm font-mono outline-none focus:border-emerald-500" />
+                </div>
+                <div class="space-y-2">
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase">Email</label>
+                  <input v-model="studentEditForm.email" type="email" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+                </div>
+                <div class="space-y-2">
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase">Department</label>
+                  <select v-model="studentEditForm.department" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-emerald-500">
+                    <option>Computer Science</option>
+                    <option>Software Engineering</option>
+                    <option>Electrical Engineering</option>
+                    <option>Mechanical Technology</option>
+                    <option>Civil Technology</option>
+                    <option>Artificial Intelligence</option>
+                  </select>
+                </div>
+                <div class="space-y-2">
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase">Program</label>
+                  <select v-model="studentEditForm.program" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-emerald-500">
+                    <option>BSCS</option>
+                    <option>BSSE</option>
+                    <option>BSAI</option>
+                    <option>BSEE</option>
+                    <option>BSET-M</option>
+                    <option>BSET-C</option>
+                    <option>MSCS</option>
+                    <option>MSSE</option>
+                  </select>
+                </div>
+                <div class="space-y-2">
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase">Semester</label>
+                  <select v-model="studentEditForm.semester" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-emerald-500">
+                    <option v-for="sem in studentSemesters" :key="sem" :value="sem">{{ sem }}</option>
+                  </select>
+                </div>
+                <div class="space-y-2">
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase">Academic Session</label>
+                  <select v-model="studentEditForm.academicSession" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-emerald-500">
+                    <option v-for="ses in studentSessions" :key="ses" :value="ses">{{ ses }}</option>
+                  </select>
+                </div>
+                <div class="space-y-2">
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase">Enrollment Status</label>
+                  <select v-model="studentEditForm.enrollmentStatus" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm bg-white outline-none focus:border-emerald-500">
+                    <option>Enrolled</option>
+                    <option>Graduated</option>
+                    <option>On Leave</option>
+                    <option>Suspended</option>
+                    <option>Withdrawn</option>
+                  </select>
+                </div>
+                <div class="space-y-2">
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase">CGPA</label>
+                  <input v-model.number="studentEditForm.cgpa" type="number" step="0.01" min="0" max="4" class="w-full h-[38px] px-3 rounded-lg border border-slate-200 text-sm font-mono outline-none focus:border-emerald-500" />
+                </div>
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" @click="studentDetailTab = 'overview'" class="h-[38px] px-4 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+                <button type="submit" class="h-[38px] px-5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Save Changes</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Sub-tab: Enrolled Courses -->
+          <div v-else-if="studentDetailTab === 'enrollments'" class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-slate-900">Enrolled Courses</h4>
+              <span class="text-xs text-slate-400">{{ Array.isArray(selectedCourseForStudents.enrolledCourses) ? selectedCourseForStudents.enrolledCourses.length : 0 }} course(s)</span>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+              <div v-if="Array.isArray(selectedCourseForStudents.enrolledCourses) && selectedCourseForStudents.enrolledCourses.length > 0" class="space-y-3">
+                <div v-for="(course, idx) in selectedCourseForStudents.enrolledCourses" :key="idx" class="p-3 rounded-lg border border-slate-100 bg-slate-50 flex items-center justify-between">
+                  <div>
+                    <div class="text-sm font-bold text-slate-900 font-mono">{{ course.code || 'CS-401' }}</div>
+                    <div class="text-xs text-slate-500">{{ course.name || 'Course Name' }}</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-xs font-mono font-bold text-emerald-700">{{ course.progress || 0 }}%</div>
+                    <div class="text-[10px] text-slate-500">Completion</div>
+                  </div>
+                </div>
+              </div>
+              <div v-else class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+                No enrolled courses found.
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: View Assessments -->
+          <div v-else-if="studentDetailTab === 'assessments'" class="space-y-4">
+            <h4 class="text-sm font-bold text-slate-900">Assessments</h4>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-[10px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                  <tr>
+                    <th class="px-4 py-3">Assessment</th>
+                    <th class="px-4 py-3">Course</th>
+                    <th class="px-4 py-3 text-right">Score</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3 text-right">Date</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr v-for="(asmt, idx) in selectedCourseForStudents.assessments" :key="idx" class="hover:bg-slate-50/70">
+                    <td class="px-4 py-3 font-medium text-slate-900">{{ asmt.title || 'Assessment ' + (idx + 1) }}</td>
+                    <td class="px-4 py-3 text-xs font-mono text-slate-600">{{ asmt.courseCode || 'CS-401' }}</td>
+                    <td class="px-4 py-3 text-right font-mono font-bold text-slate-900">{{ asmt.score !== null ? asmt.score + '%' : '—' }}</td>
+                    <td class="px-4 py-3">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border" :class="asmt.status === 'Graded' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200'">
+                        {{ asmt.status || 'Pending' }}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-xs text-slate-500 font-mono">{{ asmt.date || 'Recent' }}</td>
+                  </tr>
+                  <tr v-if="!Array.isArray(selectedCourseForStudents.assessments) || selectedCourseForStudents.assessments.length === 0">
+                    <td colspan="5" class="px-4 py-6 text-center text-xs text-slate-400">No assessments found.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sub-tab: View Results -->
+          <div v-else-if="studentDetailTab === 'results'" class="space-y-4">
+            <h4 class="text-sm font-bold text-slate-900">Results & Grades</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div v-for="(res, idx) in selectedCourseForStudents.results" :key="idx" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-between space-y-3">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 font-mono font-bold text-[10px] rounded-lg">{{ res.courseCode || 'CS-401' }}</span>
+                    <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center font-mono">{{ res.grade || 'A' }}</span>
+                  </div>
+                  <h5 class="text-sm font-bold text-slate-900">{{ res.title || 'Assessment ' + (idx + 1) }}</h5>
+                  <p class="text-xs text-slate-500">{{ res.courseName || 'Course Assessment' }}</p>
+                  <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1">
+                    <div class="flex justify-between text-[11px]">
+                      <span class="text-slate-500">Marks:</span>
+                      <span class="font-bold font-mono text-slate-800">{{ res.obtainedMarks || 0 }} / {{ res.totalMarks || 0 }}</span>
+                    </div>
+                    <div class="flex justify-between text-[11px]">
+                      <span class="text-slate-500">Percentage:</span>
+                      <span class="font-bold font-mono text-indigo-600">{{ res.percentage || 0 }}%</span>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="w-full py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[10px] rounded-lg transition-colors text-center">
+                  View Breakdown →
+                </button>
+              </div>
+              <div v-if="!Array.isArray(selectedCourseForStudents.results) || selectedCourseForStudents.results.length === 0" class="col-span-full p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+                No results published yet.
+              </div>
+            </div>
           </div>
         </div>
 
@@ -2542,6 +4903,48 @@ export default {
       activeTab: 'dashboard',
       activeModal: null,
       studentSearchQuery: '',
+      studentDeptFilter: 'ALL',
+      studentProgramFilter: 'ALL',
+      studentSemesterFilter: 'ALL',
+      studentSessionFilter: 'ALL',
+      studentStatusFilter: 'ALL',
+      studentViewMode: 'cards',
+      studentActionMenuOpen: null,
+      showRegisterStudent: false,
+      newStudent: {
+        full_name: '',
+        studentId: '',
+        email: '',
+        department: 'Computer Science',
+        program: 'BSCS',
+        semester: 'Fall 2026',
+        academicSession: '2026-2027',
+        enrollmentStatus: 'Enrolled'
+      },
+      studentSemesters: ['Fall 2023', 'Fall 2024', 'Fall 2025', 'Fall 2026', 'Spring 2024', 'Spring 2025', 'Spring 2026'],
+      studentSessions: ['2023-2024', '2024-2025', '2025-2026', '2026-2027'],
+      studentDetailTab: 'overview',
+      studentEditForm: {
+        full_name: '',
+        studentId: '',
+        email: '',
+        department: 'Computer Science',
+        program: 'BSCS',
+        semester: 'Fall 2026',
+        academicSession: '2026-2027',
+        enrollmentStatus: 'Enrolled',
+        cgpa: 0
+      },
+      assessmentDetailTab: 'overview',
+      assessmentEditForm: {
+        title: '',
+        type: 'Quiz',
+        total_marks: 0,
+        questions_count: 0,
+        deadline: '',
+        instructions: ''
+      },
+      selectedAssessment: null,
       deptSearchQuery: '',
       deptStatusFilter: 'ALL',
       hodAssignInput: '',
@@ -2553,9 +4956,18 @@ export default {
       coordinatorAssignInput: '',
       selectedCourseForStudents: null,
       courseDeptFilter: 'ALL',
+      courseProgramFilter: 'ALL',
+      courseSemesterFilter: 'ALL',
+      courseSessionFilter: 'ALL',
+      courseStatusFilter: 'ALL',
+      courseTeacherFilter: 'ALL',
+      courseSearchQuery: '',
+      courseViewMode: 'cards',
+      courseActionMenuOpen: null,
       selectedCourse: null,
       courseModalTab: 'overview',
       courseEditForm: { code: '', name: '', department: 'Computer Science', program: 'BSCS', semester: 'Fall 2026', session: '2026-2027', creditHours: 3, description: '', assignedTeacher: '', enrolledStudents: 0, status: 'Active' },
+      teacherEditForm: { facultyId: '', full_name: '', email: '', department: 'Computer Science', role: 'teacher', status: 'Active' },
       teacherAssignInput: '',
       newCourseAssignment: { title: '', dueDate: '2026-12-15', maxMarks: 20 },
       courseAssignmentsMap: {
@@ -2574,6 +4986,14 @@ export default {
         ]
       },
       assessmentStatusFilter: 'ALL',
+      assessmentDeptFilter: 'ALL',
+      assessmentSearchQuery: '',
+      assessmentCourseFilter: 'ALL',
+      assessmentTeacherFilter: 'ALL',
+      assessmentTypeFilter: 'ALL',
+      assessmentDateFrom: '',
+      assessmentDateTo: '',
+      assessmentTableView: 'table',
       newDept: { code: '', name: '', hod: '', description: '', status: 'Active' },
       selectedDept: null,
       deptModalTab: 'overview',
@@ -2606,17 +5026,223 @@ export default {
         { code: 'MSSE', name: 'MS Software Engineering', degree_level: 'MS', department: 'Software Engineering', duration: '2 Years (4 Sem)', coordinator: '', students: 50, status: 'Active' }
       ],
       assessmentsList: [
-        { id: 'a1', course_code: 'CS-401', status: 'Live', created_at: '2026-11-20' },
-        { id: 'a2', course_code: 'SE-302', status: 'Published', created_at: '2026-11-22' },
-        { id: 'a3', course_code: 'EE-210', status: 'Scheduled', created_at: '2026-11-25' }
+        {
+          id: 'a1',
+          title: 'Machine Learning Fundamentals Quiz',
+          course_code: 'CS-401',
+          course_name: 'Machine Learning & Neural Networks',
+          department: 'Computer Science',
+          teacher_name: 'Dr. Usman Tariq',
+          type: 'Quiz',
+          questions_count: 15,
+          total_marks: 30,
+          assigned_students: 92,
+          submissions: 78,
+          deadline: '2026-12-20',
+          status: 'Live',
+          created_at: '2026-11-20',
+          instructions: 'This quiz covers supervised and unsupervised learning, neural network basics, and model evaluation. You have 45 minutes to complete all questions.'
+        },
+        {
+          id: 'a2',
+          title: 'Software Architecture Midterm',
+          course_code: 'SE-302',
+          course_name: 'Software Engineering & Architecture',
+          department: 'Software Engineering',
+          teacher_name: 'Dr. Sarah Khan',
+          type: 'Midterm',
+          questions_count: 25,
+          total_marks: 50,
+          assigned_students: 84,
+          submissions: 62,
+          deadline: '2026-12-15',
+          status: 'Published',
+          created_at: '2026-11-22',
+          instructions: 'This midterm covers software design patterns, microservices architecture, requirements engineering, and automated QA pipelines. Read each question carefully.'
+        },
+        {
+          id: 'a3',
+          title: 'Digital Logic Lab Assessment',
+          course_code: 'EE-210',
+          course_name: 'Digital Logic & Embedded Systems',
+          department: 'Electrical Engineering',
+          teacher_name: 'Engr. Bilal Ahmed',
+          type: 'Quiz',
+          questions_count: 20,
+          total_marks: 40,
+          assigned_students: 76,
+          submissions: 71,
+          deadline: '2026-12-25',
+          status: 'Scheduled',
+          created_at: '2026-11-25',
+          instructions: 'Practical assessment on combinational and sequential logic circuits, VHDL/Verilog synthesis, and microcontroller interfacing.'
+        },
+        {
+          id: 'a4',
+          title: 'Data Structures Final Exam',
+          course_code: 'CS-205',
+          course_name: 'Data Structures & Algorithms',
+          department: 'Computer Science',
+          teacher_name: 'Dr. Usman Tariq',
+          type: 'Final',
+          questions_count: 30,
+          total_marks: 100,
+          assigned_students: 110,
+          submissions: 95,
+          deadline: '2026-12-10',
+          status: 'Closed',
+          created_at: '2026-11-15',
+          instructions: 'Comprehensive final covering linear and non-linear data structures, trees, graphs, sorting, dynamic programming, and asymptotic complexity.'
+        },
+        {
+          id: 'a5',
+          title: 'Neural Networks Deep Dive Quiz',
+          course_code: 'CS-401',
+          course_name: 'Machine Learning & Neural Networks',
+          department: 'Computer Science',
+          teacher_name: 'Dr. Usman Tariq',
+          type: 'Quiz',
+          questions_count: 10,
+          total_marks: 20,
+          assigned_students: 92,
+          submissions: 0,
+          deadline: '2026-12-28',
+          status: 'Draft',
+          created_at: '2026-11-28',
+          instructions: 'Advanced quiz on CNN, RNN, transformer architectures, and attention mechanisms. Will be published next week.'
+        },
+        {
+          id: 'a6',
+          title: 'Microservices Patterns Assignment',
+          course_code: 'SE-302',
+          course_name: 'Software Engineering & Architecture',
+          department: 'Software Engineering',
+          teacher_name: 'Dr. Sarah Khan',
+          type: 'Assignment',
+          questions_count: 5,
+          total_marks: 25,
+          assigned_students: 84,
+          submissions: 0,
+          deadline: '2026-12-30',
+          status: 'Archived',
+          created_at: '2026-10-15',
+          instructions: 'Design a microservices architecture for an e-commerce platform. Submit architecture diagrams and API specifications.'
+        }
       ],
       studentsDirectory: [
-        { full_name: 'Ahmed Khan', email: 'ahmed.khan@ptut.edu.pk', department: 'Computer Science' },
-        { full_name: 'Fatima Noor', email: 'fatima.noor@ptut.edu.pk', department: 'Software Engineering' },
-        { full_name: 'Hamza Raza', email: 'hamza.raza@ptut.edu.pk', department: 'Electrical Engineering' }
+        {
+          full_name: 'Ahmed Khan',
+          email: 'ahmed.khan@ptut.edu.pk',
+          studentId: 'CS-2023-001',
+          department: 'Computer Science',
+          program: 'BSCS',
+          rollNo: 'CS-2023-001',
+          batch: 'Fall 2023',
+          semester: 'Fall 2023',
+          academicSession: '2023-2024',
+          cgpa: 3.65,
+          enrollmentStatus: 'Enrolled',
+          assessmentCompletion: 85,
+          averageMarks: 82.5,
+          enrolledCourses: [{ code: 'CS-401', name: 'Machine Learning & Neural Networks' }, { code: 'CS-205', name: 'Data Structures & Algorithms' }],
+          assessments: [{ title: 'ML Quiz 1', courseCode: 'CS-401', score: 88, status: 'Graded', date: '2026-10-15' }, { title: 'DSA Lab 2', courseCode: 'CS-205', score: 76, status: 'Graded', date: '2026-10-22' }],
+          results: [{ courseCode: 'CS-401', title: 'ML Quiz 1', courseName: 'Machine Learning & Neural Networks', grade: 'A', obtainedMarks: 22, totalMarks: 25, percentage: 88 }, { courseCode: 'CS-205', title: 'DSA Lab 2', courseName: 'Data Structures & Algorithms', grade: 'B', obtainedMarks: 19, totalMarks: 25, percentage: 76 }],
+          recentActivity: [{ title: 'Submitted ML Quiz 1', time: '2026-10-15 14:30' }, { title: 'Completed DSA Lab 2', time: '2026-10-22 10:15' }, { title: 'Viewed results for CS-401', time: '2026-10-25 09:00' }]
+        },
+        {
+          full_name: 'Fatima Noor',
+          email: 'fatima.noor@ptut.edu.pk',
+          studentId: 'SE-2023-045',
+          department: 'Software Engineering',
+          program: 'BSSE',
+          rollNo: 'SE-2023-045',
+          batch: 'Fall 2023',
+          semester: 'Fall 2023',
+          academicSession: '2023-2024',
+          cgpa: 3.82,
+          enrollmentStatus: 'Enrolled',
+          assessmentCompletion: 92,
+          averageMarks: 89.0,
+          enrolledCourses: [{ code: 'SE-302', name: 'Software Engineering & Architecture' }],
+          assessments: [{ title: 'SE Architecture Quiz', courseCode: 'SE-302', score: 92, status: 'Graded', date: '2026-10-10' }],
+          results: [{ courseCode: 'SE-302', title: 'SE Architecture Quiz', courseName: 'Software Engineering & Architecture', grade: 'A+', obtainedMarks: 23, totalMarks: 25, percentage: 92 }],
+          recentActivity: [{ title: 'Submitted SE Architecture Quiz', time: '2026-10-10 11:00' }, { title: 'Viewed results for SE-302', time: '2026-10-12 16:45' }]
+        },
+        {
+          full_name: 'Hamza Raza',
+          email: 'hamza.raza@ptut.edu.pk',
+          studentId: 'EE-2023-012',
+          department: 'Electrical Engineering',
+          program: 'BSEE',
+          rollNo: 'EE-2023-012',
+          batch: 'Fall 2023',
+          semester: 'Fall 2023',
+          academicSession: '2023-2024',
+          cgpa: 3.45,
+          enrollmentStatus: 'Enrolled',
+          assessmentCompletion: 78,
+          averageMarks: 75.5,
+          enrolledCourses: [{ code: 'EE-210', name: 'Digital Logic & Embedded Systems' }],
+          assessments: [{ title: 'Digital Logic Midterm', courseCode: 'EE-210', score: 72, status: 'Graded', date: '2026-10-18' }],
+          results: [{ courseCode: 'EE-210', title: 'Digital Logic Midterm', courseName: 'Digital Logic & Embedded Systems', grade: 'B-', obtainedMarks: 18, totalMarks: 25, percentage: 72 }],
+          recentActivity: [{ title: 'Submitted Digital Logic Midterm', time: '2026-10-18 09:30' }]
+        },
+        {
+          full_name: 'Ayesha Malik',
+          email: 'ayesha.malik@ptut.edu.pk',
+          studentId: 'CS-2023-089',
+          department: 'Computer Science',
+          program: 'BSCS',
+          rollNo: 'CS-2023-089',
+          batch: 'Fall 2023',
+          semester: 'Fall 2023',
+          academicSession: '2023-2024',
+          cgpa: 3.91,
+          enrollmentStatus: 'Enrolled',
+          assessmentCompletion: 95,
+          averageMarks: 93.0,
+          enrolledCourses: [{ code: 'CS-401', name: 'Machine Learning & Neural Networks' }, { code: 'CS-205', name: 'Data Structures & Algorithms' }],
+          assessments: [{ title: 'ML Quiz 1', courseCode: 'CS-401', score: 95, status: 'Graded', date: '2026-10-15' }, { title: 'DSA Lab 2', courseCode: 'CS-205', score: 90, status: 'Graded', date: '2026-10-22' }],
+          results: [{ courseCode: 'CS-401', title: 'ML Quiz 1', courseName: 'Machine Learning & Neural Networks', grade: 'A+', obtainedMarks: 24, totalMarks: 25, percentage: 95 }, { courseCode: 'CS-205', title: 'DSA Lab 2', courseName: 'Data Structures & Algorithms', grade: 'A', obtainedMarks: 23, totalMarks: 25, percentage: 90 }],
+          recentActivity: [{ title: 'Submitted ML Quiz 1', time: '2026-10-15 14:30' }, { title: 'Completed DSA Lab 2', time: '2026-10-22 10:15' }, { title: 'Viewed results for CS-401', time: '2026-10-25 09:00' }, { title: 'Viewed results for CS-205', time: '2026-10-26 11:20' }]
+        },
+        {
+          full_name: 'Usman Ali',
+          email: 'usman.ali@ptut.edu.pk',
+          studentId: 'CS-2024-003',
+          department: 'Computer Science',
+          program: 'MSCS',
+          rollNo: 'CS-2024-003',
+          batch: 'Fall 2024',
+          semester: 'Fall 2024',
+          academicSession: '2024-2025',
+          cgpa: 3.78,
+          enrollmentStatus: 'Enrolled',
+          assessmentCompletion: 88,
+          averageMarks: 84.5,
+          enrolledCourses: [{ code: 'CS-401', name: 'Machine Learning & Neural Networks' }],
+          assessments: [{ title: 'ML Quiz 1', courseCode: 'CS-401', score: 85, status: 'Graded', date: '2026-10-15' }],
+          results: [{ courseCode: 'CS-401', title: 'ML Quiz 1', courseName: 'Machine Learning & Neural Networks', grade: 'A', obtainedMarks: 21, totalMarks: 25, percentage: 85 }],
+          recentActivity: [{ title: 'Submitted ML Quiz 1', time: '2026-10-15 14:30' }, { title: 'Viewed results for CS-401', time: '2026-10-18 10:00' }]
+        }
       ],
       inviteEmail: '',
-      inviteDepartment: 'Computer Science & IT',
+      inviteFullName: '',
+      inviteFacultyId: '',
+      inviteDepartment: 'Computer Science',
+      inviteDesignation: 'teacher',
+      inviteCourses: [],
+      inviteExpiry: 1,
+      inviteExpiryHours: 1,
+      inviteExpiryOptions: [
+        { value: 1, label: '1 Hour' },
+        { value: 5, label: '5 Hours' },
+        { value: 24, label: '1 Day' }
+      ],
+      generatedInviteCode: null,
+      inviteEmailSent: false,
+      inviteEmailError: '',
+      generatingInvite: false,
       summaryMetrics: {
         totalDepartments: 6,
         totalPrograms: 8,
@@ -2626,15 +5252,24 @@ export default {
         activeAssessments: 24
       },
       facultyDirectory: [
-        { full_name: 'Dr. Usman Tariq', email: 'usman.tariq@ptut.edu.pk', department: 'Computer Science', role: 'teacher', status: 'Active' },
-        { full_name: 'Dr. Sarah Khan', email: 'sarah.khan@ptut.edu.pk', department: 'Software Engineering', role: 'teacher', status: 'Active' },
-        { full_name: 'Engr. Bilal Ahmed', email: 'bilal.ahmed@ptut.edu.pk', department: 'Electrical Engineering', role: 'teacher', status: 'Active' }
+        { full_name: 'Dr. Usman Tariq', email: 'usman.tariq@ptut.edu.pk', department: 'Computer Science', role: 'teacher', status: 'Active', courses: ['CS-401', 'CS-205'], totalStudents: 202, assessmentsCreated: 12, aiGenerationsUsed: 34, facultyId: 'TCH-CS-001' },
+        { full_name: 'Dr. Sarah Khan', email: 'sarah.khan@ptut.edu.pk', department: 'Software Engineering', role: 'teacher', status: 'Active', courses: ['SE-302'], totalStudents: 84, assessmentsCreated: 8, aiGenerationsUsed: 26, facultyId: 'TCH-SE-001' },
+        { full_name: 'Engr. Bilal Ahmed', email: 'bilal.ahmed@ptut.edu.pk', department: 'Electrical Engineering', role: 'teacher', status: 'Active', courses: ['EE-210'], totalStudents: 76, assessmentsCreated: 5, aiGenerationsUsed: 19, facultyId: 'TCH-EE-001' },
+        { full_name: 'Dr. Ayesha Malik', email: 'ayesha.malik@ptut.edu.pk', department: 'Computer Science', role: 'assistant_professor', status: 'Active', courses: [], totalStudents: 0, assessmentsCreated: 0, aiGenerationsUsed: 0, facultyId: 'TCH-CS-002' },
+        { full_name: 'Prof. Hassan Raza', email: 'hassan.raza@ptut.edu.pk', department: 'Mechanical Technology', role: 'professor', status: 'Active', courses: [], totalStudents: 0, assessmentsCreated: 0, aiGenerationsUsed: 0, facultyId: 'TCH-ME-001' }
       ],
+      teacherDeptFilter: 'ALL',
+      teacherCourseFilter: 'ALL',
+      teacherStatusFilter: 'ALL',
+      teacherRoleFilter: 'ALL',
+      teacherSearchQuery: '',
+      teacherViewMode: 'cards',
+      teacherActionMenuOpen: null,
       institutionalCourses: [
-        { code: 'CS-401', name: 'Machine Learning & Neural Networks', department: 'Computer Science', program: 'BSCS', creditHours: 3, semester: 'Fall 2026', session: '2026-2027', assignedTeacher: 'Dr. Usman Tariq', enrolledStudents: 92, status: 'Active', description: 'Supervised and unsupervised learning, deep neural networks, model evaluation, and applied ML systems.' },
-        { code: 'SE-302', name: 'Software Engineering & Architecture', department: 'Software Engineering', program: 'BSSE', creditHours: 3, semester: 'Fall 2026', session: '2026-2027', assignedTeacher: 'Dr. Sarah Khan', enrolledStudents: 84, status: 'Active', description: 'Software design patterns, microservices architecture, requirements engineering, and automated QA pipelines.' },
-        { code: 'CS-205', name: 'Data Structures & Algorithms', department: 'Computer Science', program: 'BSCS', creditHours: 4, semester: 'Fall 2026', session: '2026-2027', assignedTeacher: 'Dr. Usman Tariq', enrolledStudents: 110, status: 'Active', description: 'Linear and non-linear data structures, trees, graphs, sorting, dynamic programming, and asymptotic complexity.' },
-        { code: 'EE-210', name: 'Digital Logic & Embedded Systems', department: 'Electrical Engineering', program: 'BSEE', creditHours: 3, semester: 'Fall 2026', session: '2026-2027', assignedTeacher: 'Engr. Bilal Ahmed', enrolledStudents: 76, status: 'Active', description: 'Combinational and sequential logic circuits, VHDL/Verilog synthesis, and microcontroller interfacing.' }
+        { code: 'CS-401', name: 'Machine Learning & Neural Networks', department: 'Computer Science', program: 'BSCS', creditHours: 3, semester: 'Fall 2026', session: '2026-2027', assignedTeacher: 'Dr. Usman Tariq', enrolledStudents: 92, status: 'Active', description: 'Supervised and unsupervised learning, deep neural networks, model evaluation, and applied ML systems.', assessmentCount: 4, avgScore: 88, activityScore: 94 },
+        { code: 'SE-302', name: 'Software Engineering & Architecture', department: 'Software Engineering', program: 'BSSE', creditHours: 3, semester: 'Fall 2026', session: '2026-2027', assignedTeacher: 'Dr. Sarah Khan', enrolledStudents: 84, status: 'Active', description: 'Software design patterns, microservices architecture, requirements engineering, and automated QA pipelines.', assessmentCount: 3, avgScore: 84, activityScore: 89 },
+        { code: 'CS-205', name: 'Data Structures & Algorithms', department: 'Computer Science', program: 'BSCS', creditHours: 4, semester: 'Fall 2026', session: '2026-2027', assignedTeacher: 'Dr. Usman Tariq', enrolledStudents: 110, status: 'Active', description: 'Linear and non-linear data structures, trees, graphs, sorting, dynamic programming, and asymptotic complexity.', assessmentCount: 5, avgScore: 81, activityScore: 92 },
+        { code: 'EE-210', name: 'Digital Logic & Embedded Systems', department: 'Electrical Engineering', program: 'BSEE', creditHours: 3, semester: 'Fall 2026', session: '2026-2027', assignedTeacher: 'Engr. Bilal Ahmed', enrolledStudents: 76, status: 'Active', description: 'Combinational and sequential logic circuits, VHDL/Verilog synthesis, and microcontroller interfacing.', assessmentCount: 2, avgScore: 77, activityScore: 85 }
       ],
       complianceLogs: [
         { id: 1, event: 'Supabase RLS Policy Verified', detail: 'Row-Level Security active across profiles, assessments, and submissions', status: 'Verified', timestamp: 'Today' },
@@ -2783,13 +5418,85 @@ export default {
     },
     filteredStudentsDirectory() {
       const q = (this.studentSearchQuery || '').trim().toLowerCase();
+      const deptFilter = this.studentDeptFilter || 'ALL';
+      const programFilter = this.studentProgramFilter || 'ALL';
+      const semesterFilter = this.studentSemesterFilter || 'ALL';
+      const sessionFilter = this.studentSessionFilter || 'ALL';
+      const statusFilter = this.studentStatusFilter || 'ALL';
       const list = this.studentsDirectory || [];
-      if (!q) return list;
-      return list.filter(s =>
-        String(s.full_name || s.name || '').toLowerCase().includes(q) ||
-        String(s.email || '').toLowerCase().includes(q) ||
-        String(s.department || '').toLowerCase().includes(q)
-      );
+      return list.filter(s => {
+        if (deptFilter !== 'ALL' && (s.department || 'Computer Science') !== deptFilter) return false;
+        if (programFilter !== 'ALL' && (s.program || 'BSCS') !== programFilter) return false;
+        if (semesterFilter !== 'ALL' && (s.semester || 'Fall 2026') !== semesterFilter) return false;
+        if (sessionFilter !== 'ALL' && (s.academicSession || '2026-2027') !== sessionFilter) return false;
+        if (statusFilter !== 'ALL' && (s.enrollmentStatus || 'Enrolled') !== statusFilter) return false;
+        if (!q) return true;
+        return (
+          String(s.full_name || s.name || '').toLowerCase().includes(q) ||
+          String(s.email || '').toLowerCase().includes(q) ||
+          String(s.studentId || '').toLowerCase().includes(q) ||
+          String(s.department || '').toLowerCase().includes(q) ||
+          String(s.rollNo || '').toLowerCase().includes(q)
+        );
+      });
+    },
+    filteredCourses() {
+      const list = this.institutionalCourses || [];
+      let filtered = list;
+      if ((this.courseDeptFilter || 'ALL') !== 'ALL') {
+        filtered = filtered.filter(c => c.department === this.courseDeptFilter);
+      }
+      if ((this.courseProgramFilter || 'ALL') !== 'ALL') {
+        filtered = filtered.filter(c => c.program === this.courseProgramFilter);
+      }
+      if ((this.courseSemesterFilter || 'ALL') !== 'ALL') {
+        filtered = filtered.filter(c => c.semester === this.courseSemesterFilter);
+      }
+      if ((this.courseSessionFilter || 'ALL') !== 'ALL') {
+        filtered = filtered.filter(c => c.session === this.courseSessionFilter);
+      }
+      if ((this.courseStatusFilter || 'ALL') !== 'ALL') {
+        filtered = filtered.filter(c => (c.status || 'Active') === this.courseStatusFilter);
+      }
+      if ((this.courseTeacherFilter || 'ALL') !== 'ALL') {
+        if (this.courseTeacherFilter === 'UNASSIGNED') {
+          filtered = filtered.filter(c => !c.assignedTeacher || c.assignedTeacher === 'Unassigned');
+        } else if (this.courseTeacherFilter === 'ASSIGNED') {
+          filtered = filtered.filter(c => c.assignedTeacher && c.assignedTeacher !== 'Unassigned');
+        }
+      }
+      const q = (this.courseSearchQuery || '').trim().toLowerCase();
+      if (q) {
+        filtered = filtered.filter(c =>
+          String(c.code || '').toLowerCase().includes(q) ||
+          String(c.name || '').toLowerCase().includes(q)
+        );
+      }
+      return filtered;
+    },
+    filteredFaculty() {
+      const list = this.facultyDirectory || [];
+      let filtered = list;
+      if ((this.teacherDeptFilter || 'ALL') !== 'ALL') {
+        filtered = filtered.filter(t => (t.department || '').toLowerCase().includes((this.teacherDeptFilter || '').toLowerCase()));
+      }
+      if ((this.teacherCourseFilter || 'ALL') !== 'ALL') {
+        filtered = filtered.filter(t => t.courses && t.courses.includes(this.teacherCourseFilter));
+      }
+      if ((this.teacherStatusFilter || 'ALL') !== 'ALL') {
+        filtered = filtered.filter(t => (t.status || 'Active') === this.teacherStatusFilter);
+      }
+      if ((this.teacherRoleFilter || 'ALL') !== 'ALL') {
+        filtered = filtered.filter(t => (t.role || 'teacher') === this.teacherRoleFilter);
+      }
+      const q = (this.teacherSearchQuery || '').trim().toLowerCase();
+      if (q) {
+        filtered = filtered.filter(t =>
+          String(t.full_name || t.name || '').toLowerCase().includes(q) ||
+          String(t.email || '').toLowerCase().includes(q)
+        );
+      }
+      return filtered;
     },
     activeTabMeta() {
       const map = {
@@ -2908,15 +5615,117 @@ export default {
         );
       });
     },
-    filteredCourses() {
-      const list = this.institutionalCourses || [];
-      if ((this.courseDeptFilter || 'ALL') === 'ALL') return list;
-      return list.filter(c => c.department === this.courseDeptFilter);
-    },
     filteredAssessments() {
       const list = this.assessmentsList || [];
-      if ((this.assessmentStatusFilter || 'ALL') === 'ALL') return list;
-      return list.filter(a => (a.status || 'Live') === this.assessmentStatusFilter);
+      let filtered = list;
+      const q = (this.assessmentSearchQuery || '').trim().toLowerCase();
+      if ((this.assessmentStatusFilter || 'ALL') !== 'ALL') {
+        filtered = filtered.filter(a => (a.status || 'Active') === this.assessmentStatusFilter);
+      }
+      if ((this.assessmentDeptFilter || 'ALL') !== 'ALL') {
+        filtered = filtered.filter(a => (a.department || 'Computer Science') === this.assessmentDeptFilter);
+      }
+      if ((this.assessmentCourseFilter || 'ALL') !== 'ALL') {
+        filtered = filtered.filter(a => (a.course_code || '') === this.assessmentCourseFilter);
+      }
+      if ((this.assessmentTeacherFilter || 'ALL') !== 'ALL') {
+        filtered = filtered.filter(a => (a.teacher_name || '') === this.assessmentTeacherFilter);
+      }
+      if ((this.assessmentTypeFilter || 'ALL') !== 'ALL') {
+        filtered = filtered.filter(a => (a.type || 'Quiz') === this.assessmentTypeFilter);
+      }
+      if (this.assessmentDateFrom) {
+        filtered = filtered.filter(a => (a.deadline || '') >= this.assessmentDateFrom);
+      }
+      if (this.assessmentDateTo) {
+        filtered = filtered.filter(a => (a.deadline || '') <= this.assessmentDateTo);
+      }
+      if (q) {
+        filtered = filtered.filter(a =>
+          String(a.title || '').toLowerCase().includes(q) ||
+          String(a.course_code || '').toLowerCase().includes(q) ||
+          String(a.course_name || '').toLowerCase().includes(q) ||
+          String(a.teacher_name || '').toLowerCase().includes(q) ||
+          String(a.department || '').toLowerCase().includes(q)
+        );
+      }
+      return filtered;
+    },
+    filteredCoursesForFilter() {
+      const courses = this.institutionalCourses || [];
+      if ((this.assessmentDeptFilter || 'ALL') !== 'ALL') {
+        return courses.filter(c => c.department === this.assessmentDeptFilter);
+      }
+      return courses;
+    },
+    filteredTeachersForFilter() {
+      const teachers = this.facultyDirectory || [];
+      if ((this.assessmentDeptFilter || 'ALL') !== 'ALL') {
+        return teachers.filter(t => (t.department || '').toLowerCase().includes(this.assessmentDeptFilter.toLowerCase()));
+      }
+      return teachers;
+    },
+    assessmentStats() {
+      const list = this.assessmentsList || [];
+      const total = list.length;
+      const active = list.filter(a => ['Live', 'Published'].includes(a.status || 'Active')).length;
+      const upcoming = list.filter(a => ['Scheduled'].includes(a.status || 'Active')).length;
+      const completed = list.filter(a => ['Closed'].includes(a.status || 'Active')).length;
+      const draftArchived = list.filter(a => ['Draft', 'Archived'].includes(a.status || 'Active')).length;
+      const completionRates = list
+        .filter(a => a.assigned_students && a.assigned_students > 0)
+        .map(a => ((a.submissions || 0) / a.assigned_students) * 100);
+      const avgCompletionRate = completionRates.length > 0
+        ? Math.round(completionRates.reduce((a, b) => a + b, 0) / completionRates.length)
+        : 0;
+      const recentTrend = list.filter(a => ['Live', 'Published', 'Scheduled'].includes(a.status || 'Active')).length - list.filter(a => ['Closed', 'Archived'].includes(a.status || 'Active')).length;
+      return {
+        total,
+        active,
+        upcoming,
+        completed,
+        draftArchived,
+        completionRate: avgCompletionRate,
+        rateTrend: avgCompletionRate >= 80 ? 'On Track' : avgCompletionRate >= 60 ? 'Needs Attention' : 'Critical',
+        trend: recentTrend >= 0 ? '+' + recentTrend : String(recentTrend)
+      };
+    },
+    assessmentsByDeptBars() {
+      const list = this.assessmentsList || [];
+      const deptCounts = {};
+      list.filter(a => ['Live', 'Published', 'Scheduled'].includes(a.status || 'Active')).forEach(a => {
+        const dept = a.department || 'Computer Science';
+        deptCounts[dept] = (deptCounts[dept] || 0) + 1;
+      });
+      return Object.entries(deptCounts).map(([label, value]) => ({ label: label.replace('Computer Science', 'Comp Sci').replace('Software Engineering', 'Soft Eng').replace('Electrical Engineering', 'Elect Eng'), value, sub: 'Active' }));
+    },
+    clearAssessmentFilters() {
+      this.assessmentSearchQuery = '';
+      this.assessmentStatusFilter = 'ALL';
+      this.assessmentDeptFilter = 'ALL';
+      this.assessmentCourseFilter = 'ALL';
+      this.assessmentTeacherFilter = 'ALL';
+      this.assessmentTypeFilter = 'ALL';
+      this.assessmentDateFrom = '';
+      this.assessmentDateTo = '';
+    },
+    openCourseFromAssessment(assessment) {
+      this.selectedCourse = { ...assessment, code: assessment.course_code, name: assessment.course_name, department: assessment.department };
+      this.courseModalTab = 'overview';
+      this.activeModal = 'course-detail';
+    },
+    openTeacherFromAssessment(assessment) {
+      const teacher = (this.facultyDirectory || []).find(t => t.full_name === assessment.teacher_name);
+      if (teacher) {
+        this.selectedCourse = teacher; // reuse selectedCourse for teacher detail
+        this.courseModalTab = 'overview';
+        this.activeModal = 'teacher-detail';
+      }
+    },
+    openSubmissionStatsFromAssessment(assessment) {
+      this.selectedAssessment = assessment;
+      this.assessmentDetailTab = 'students';
+      this.activeModal = 'assessment-detail';
     },
     selectedDeptPrograms() {
       if (!this.selectedDept) return [];
@@ -3019,6 +5828,72 @@ export default {
         { title: `${enrolled} student enrollments verified for ${this.selectedCourse.semester || 'Fall 2026'}`, time: '2d ago' },
         { title: `Syllabus & ${(this.selectedCourseAssignments || []).length} assignment(s) updated in ${this.selectedCourse.code}`, time: '5d ago' }
       ];
+    },
+    // Teacher Detail Computed Properties
+    selectedTeacherCourses() {
+      if (!this.selectedCourse || this.activeModal !== 'teacher-detail') return [];
+      const teacherName = this.selectedCourse.full_name || this.selectedCourse.name;
+      return (this.institutionalCourses || []).filter(c => c.assignedTeacher === teacherName);
+    },
+    selectedTeacherAssessmentActivity() {
+      if (!this.selectedCourse || this.activeModal !== 'teacher-detail') return [];
+      const teacherName = this.selectedCourse.full_name || this.selectedCourse.name;
+      const teacherCourses = this.selectedTeacherCourses.map(c => c.code);
+      const activities = [];
+      (this.assessmentsList || []).forEach(a => {
+        if (teacherCourses.includes(a.course_code)) {
+          activities.push({
+            title: `${a.course_code}: Assessment ${a.status} (${a.created_at?.slice(0,10) || 'Recent'})`,
+            course_code: a.course_code,
+            status: a.status,
+            time: a.created_at ? new Date(a.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'Recent'
+          });
+        }
+      });
+      // Add mock recent activities if none found
+      if (activities.length === 0) {
+        activities.push(
+          { title: 'Published "Neural Networks Quiz 3" for CS-401', time: 'Today' },
+          { title: 'Graded 92 submissions for "Backpropagation Lab" in CS-401', time: '2d ago' },
+          { title: 'Created AI assessment for "Data Structures" in CS-205', time: '5d ago' }
+        );
+      }
+      return activities.slice(0, 10);
+    },
+    selectedTeacherStudents() {
+      if (!this.selectedCourse || this.activeModal !== 'teacher-detail') return [];
+      const teacherName = this.selectedCourse.full_name || this.selectedCourse.name;
+      const teacherCourses = this.selectedTeacherCourses.map(c => c.code);
+      const depts = [...new Set(this.selectedTeacherCourses.map(c => c.department).filter(Boolean))];
+      return (this.studentsDirectory || []).filter(s =>
+        depts.includes(s.department) || (s.enrollments || []).some(e => teacherCourses.includes(e.courseCode))
+      );
+    },
+    selectedTeacherRecentActivity() {
+      if (!this.selectedCourse || this.activeModal !== 'teacher-detail') return [];
+      const teacherName = this.selectedCourse.full_name || this.selectedCourse.name;
+      const teacherCourses = this.selectedTeacherCourses.map(c => c.code);
+      return [
+        { title: `Published AI quiz for ${teacherCourses[0] || 'CS-401'}`, time: 'Today' },
+        { title: `Graded ${Math.floor(Math.random() * 50 + 30)} submissions for ${teacherCourses[1] || 'CS-205'}`, time: '2d ago' },
+        { title: `Updated syllabus for ${teacherCourses[0] || 'CS-401'}`, time: '5d ago' },
+        { title: `Assigned ${Math.floor(Math.random() * 5 + 1)} new AI generations this week`, time: '1w ago' }
+      ];
+    },
+    selectedTeacherActiveAssessments() {
+      if (!this.selectedCourse || this.activeModal !== 'teacher-detail') return 0;
+      const teacherCourses = this.selectedTeacherCourses.map(c => c.code);
+      return (this.assessmentsList || []).filter(a =>
+        teacherCourses.includes(a.course_code) && ['Live', 'Published', 'Scheduled'].includes(a.status)
+      ).length;
+    },
+    selectedTeacherTotalSubmissions() {
+      if (!this.selectedCourse || this.activeModal !== 'teacher-detail') return 0;
+      const teacherCourses = this.selectedTeacherCourses.map(c => c.code);
+      // Mock calculation based on students * assessments
+      const totalStudents = this.selectedTeacherCourses.reduce((sum, c) => sum + (c.enrolledStudents || 0), 0);
+      const avgAssessments = this.selectedTeacherActiveAssessments() || 3;
+      return Math.round(totalStudents * avgAssessments * 0.8);
     }
   },
   methods: {
@@ -3087,6 +5962,9 @@ export default {
         this.courseEditForm.status = course.status;
       }
     },
+    openCourseActionMenu(course) {
+      this.courseActionMenuOpen = this.courseActionMenuOpen === course.code ? null : course.code;
+    },
     addCourseAssignment() {
       if (!this.selectedCourse || !this.newCourseAssignment.title.trim()) return;
       const code = (this.selectedCourse.code || '').toUpperCase();
@@ -3104,6 +5982,168 @@ export default {
     },
     toggleAssignmentStatus(asg) {
       asg.status = asg.status === 'Open' ? 'Closed' : 'Open';
+    },
+    // Teacher methods
+    openTeacherActionMenu(member) {
+      this.teacherActionMenuOpen = this.teacherActionMenuOpen === member.email ? null : member.email;
+    },
+    openTeacherDetailModal(member, tab = 'overview') {
+      this.selectedCourse = member; // reuse selectedCourse for teacher detail
+      this.courseModalTab = tab;
+      this.activeModal = 'teacher-detail';
+    },
+    openAssignCoursesModal(member) {
+      this.selectedCourse = member; // reuse
+      this.activeModal = 'assign-courses-teacher';
+    },
+    toggleTeacherStatus(member) {
+      member.status = (member.status || 'Active') === 'Active' ? 'Inactive' : 'Active';
+    },
+    // Student methods
+    openStudentActionMenu(stu) {
+      this.studentActionMenuOpen = this.studentActionMenuOpen === stu.email ? null : stu.email;
+    },
+    openStudentDetailModal(stu, tab = 'overview') {
+      this.selectedCourseForStudents = stu; // reuse
+      this.studentDetailTab = tab;
+      this.studentEditForm = {
+        full_name: stu.full_name || stu.name || '',
+        studentId: stu.studentId || stu.rollNo || '',
+        email: stu.email || '',
+        department: stu.department || 'Computer Science',
+        program: stu.program || 'BSCS',
+        semester: stu.semester || 'Fall 2026',
+        academicSession: stu.academicSession || '2026-2027',
+        enrollmentStatus: stu.enrollmentStatus || 'Enrolled',
+        cgpa: Number(stu.cgpa || 0)
+      };
+      this.activeModal = 'student-detail';
+    },
+    toggleStudentStatus(stu) {
+      stu.enrollmentStatus = (stu.enrollmentStatus || 'Enrolled') === 'Enrolled' ? 'Inactive' : 'Enrolled';
+    },
+    registerStudent() {
+      if (!this.newStudent.full_name || !this.newStudent.email || !this.newStudent.studentId) {
+        alert('Please fill in Full Name, Student ID, and Email.');
+        return;
+      }
+      const exists = this.studentsDirectory.some(s =>
+        String(s.email || '').toLowerCase() === String(this.newStudent.email).toLowerCase() ||
+        String(s.studentId || '').toLowerCase() === String(this.newStudent.studentId).toLowerCase()
+      );
+      if (exists) {
+        alert('A student with this email or student ID already exists.');
+        return;
+      }
+      const newRecord = {
+        full_name: this.newStudent.full_name.trim(),
+        studentId: this.newStudent.studentId.trim(),
+        email: this.newStudent.email.trim(),
+        department: this.newStudent.department,
+        program: this.newStudent.program,
+        semester: this.newStudent.semester,
+        academicSession: this.newStudent.academicSession,
+        enrollmentStatus: this.newStudent.enrollmentStatus,
+        rollNo: this.newStudent.studentId.trim(),
+        batch: this.newStudent.semester,
+        cgpa: 0,
+        assessments: [],
+        assessmentCompletion: 0,
+        averageMarks: 0,
+        enrolledCourses: [],
+        results: [],
+        recentActivity: []
+      };
+      this.studentsDirectory.unshift(newRecord);
+      this.showRegisterStudent = false;
+      this.newStudent = {
+        full_name: '',
+        studentId: '',
+        email: '',
+        department: 'Computer Science',
+        program: 'BSCS',
+        semester: 'Fall 2026',
+        academicSession: '2026-2027',
+        enrollmentStatus: 'Enrolled'
+      };
+      alert('Student registered successfully.');
+    },
+    saveStudentEdit() {
+      if (!this.selectedCourseForStudents) return;
+      const stu = this.selectedCourseForStudents;
+      stu.full_name = this.studentEditForm.full_name;
+      stu.studentId = this.studentEditForm.studentId;
+      stu.email = this.studentEditForm.email;
+      stu.department = this.studentEditForm.department;
+      stu.program = this.studentEditForm.program;
+      stu.semester = this.studentEditForm.semester;
+      stu.academicSession = this.studentEditForm.academicSession;
+      stu.enrollmentStatus = this.studentEditForm.enrollmentStatus;
+      stu.rollNo = this.studentEditForm.studentId;
+      stu.batch = this.studentEditForm.semester;
+      stu.cgpa = Number(this.studentEditForm.cgpa) || 0;
+      this.studentDetailTab = 'overview';
+      alert('Student profile updated successfully.');
+    },
+    openAssessmentDetailModal(assessment) {
+      this.selectedAssessment = assessment;
+      this.assessmentDetailTab = 'overview';
+      this.assessmentEditForm = {
+        title: assessment.title || '',
+        type: assessment.type || 'Quiz',
+        total_marks: assessment.total_marks || 0,
+        questions_count: assessment.questions_count || 0,
+        deadline: assessment.deadline || '',
+        instructions: assessment.instructions || ''
+      };
+      this.activeModal = 'assessment-detail';
+    },
+    toggleAssessmentStatus(assessment) {
+      assessment.status = (assessment.status || 'Active') === 'Active' ? 'Inactive' : 'Active';
+      if (this.selectedAssessment && this.selectedAssessment.code === assessment.code) {
+        this.assessmentEditForm.status = assessment.status;
+      }
+    },
+    saveAssessmentEdit() {
+      if (!this.selectedAssessment) return;
+      const assessment = this.selectedAssessment;
+      assessment.title = this.assessmentEditForm.title;
+      assessment.type = this.assessmentEditForm.type;
+      assessment.total_marks = this.assessmentEditForm.total_marks;
+      assessment.questions_count = this.assessmentEditForm.questions_count;
+      assessment.deadline = this.assessmentEditForm.deadline;
+      assessment.instructions = this.assessmentEditForm.instructions;
+      this.assessmentDetailTab = 'overview';
+      alert('Assessment updated successfully.');
+    },
+    exportStudentsCsv() {
+      const csv = [
+        ['Name', 'Student ID', 'Email', 'Department', 'Program', 'Semester', 'Academic Session', 'Enrollment Status', 'Roll Number', 'Batch', 'CGPA', 'Avg Marks (%)', 'Completion Rate (%)', 'Enrolled Courses', 'Assessments Taken'],
+        ...this.filteredStudentsDirectory.map(s => [
+          s.full_name || s.name || '',
+          s.studentId || s.rollNo || '',
+          s.email || '',
+          s.department || 'Computer Science',
+          s.program || 'BSCS',
+          s.semester || 'Fall 2026',
+          s.academicSession || '2026-2027',
+          s.enrollmentStatus || 'Enrolled',
+          s.rollNo || s.studentId || '',
+          s.batch || s.semester || '',
+          Number(s.cgpa || 0).toFixed(2),
+          Number(s.averageMarks || s.cgpa || 0).toFixed(2),
+          Number(s.assessmentCompletion || 0).toFixed(0),
+          Array.isArray(s.enrolledCourses) ? s.enrolledCourses.length : 0,
+          Array.isArray(s.assessments) ? s.assessments.length : 0
+        ].join(','))
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `students-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     },
     openProgramModal(prog, tab = 'overview') {
       this.selectedProgram = prog;
@@ -3183,7 +6223,7 @@ export default {
         department: this.selectedDept.name
       };
       try {
-        const res = await apiFetch('/programs', { method: 'POST', body: JSON.stringify(created) });
+        const res = await apiFetch('/programs', { method: 'POST', optionalAuth: true, body: JSON.stringify(created) });
         if (res?.program) created = { ...res.program, department: this.selectedDept.name };
       } catch {
         // Fallback optimistic UI update
@@ -3208,7 +6248,7 @@ export default {
     async submitNewDept() {
       if (!this.newDept.code || !this.newDept.name) return;
       try {
-        await apiFetch('/departments', { method: 'POST', body: JSON.stringify({ code: this.newDept.code, name: this.newDept.name }) });
+        await apiFetch('/departments', { method: 'POST', optionalAuth: true, body: JSON.stringify({ code: this.newDept.code, name: this.newDept.name }) });
       } catch {
         // Fallback optimistic UI update if unauthenticated
       }
@@ -3236,7 +6276,7 @@ export default {
         students: Number(this.newProgram.students) || 0
       };
       try {
-        const res = await apiFetch('/programs', { method: 'POST', body: JSON.stringify({ code: created.code, name: created.name, degree_level: created.degree_level }) });
+        const res = await apiFetch('/programs', { method: 'POST', optionalAuth: true, body: JSON.stringify({ code: created.code, name: created.name, degree_level: created.degree_level }) });
         if (res?.program) created = { ...created, ...res.program };
       } catch {
         // Fallback optimistic UI update
@@ -3257,6 +6297,7 @@ export default {
       try {
         const res = await apiFetch('/courses', {
           method: 'POST',
+          optionalAuth: true,
           body: JSON.stringify({
             code: createdCourse.code,
             name: createdCourse.name,
@@ -3304,27 +6345,106 @@ export default {
       a.click();
       URL.revokeObjectURL(url);
     },
-    async sendInvite() {
-      if (!this.inviteEmail) {
-        alert('Please enter a valid faculty email address.');
+    resetInviteForm() {
+      this.generatedInviteCode = null;
+      this.inviteEmailSent = false;
+      this.inviteEmailError = '';
+      this.inviteEmail = '';
+      this.inviteFullName = '';
+      this.inviteFacultyId = '';
+      this.inviteCourses = [];
+    },
+    async generateInviteCode() {
+      if (!this.inviteEmail || !this.inviteFullName || !this.inviteDepartment) {
+        alert('Please fill in all required fields: Full Name, Email, and Department.');
         return;
       }
+      this.generatingInvite = true;
+      this.generatedInviteCode = null;
+      this.inviteEmailSent = false;
+      this.inviteEmailError = '';
       try {
-        await apiFetch('/invitations', {
+        const trimmedEmail = this.inviteEmail.trim();
+        const trimmedName = this.inviteFullName.trim();
+        const response = await apiFetch('/auth/invite-teacher', {
           method: 'POST',
-          body: JSON.stringify({ email: this.inviteEmail, department: this.inviteDepartment })
+          body: JSON.stringify({
+            email: trimmedEmail,
+            fullName: trimmedName,
+            department: this.inviteDepartment,
+            role: this.inviteDesignation,
+            expiryHours: this.inviteExpiry,
+            assignedCourses: this.inviteCourses
+          })
         });
-        this.facultyDirectory.unshift({
-          full_name: this.inviteEmail.split('@')[0],
-          email: this.inviteEmail,
-          department: this.inviteDepartment,
-          role: 'teacher',
-          status: 'Invited'
-        });
-        alert(`Invitation link successfully sent and recorded for ${this.inviteEmail}`);
-        this.inviteEmail = '';
+
+        if (response.success && response.code) {
+          this.generatedInviteCode = response.code;
+          this.inviteEmailSent = Boolean(response.emailSent);
+          this.inviteEmailError = response.emailError || '';
+          this.inviteExpiryHours = this.inviteExpiry;
+
+          // Use backend-generated faculty ID (fallback to local calculation)
+          const deptCode = this.inviteDepartment.substring(0, 2).toUpperCase();
+          const nextNum = this.facultyDirectory.filter(f => f.department === this.inviteDepartment).length + 1;
+          this.inviteFacultyId = response.facultyId || `TCH-${deptCode}-${String(nextNum).padStart(3, '0')}`;
+
+          // Add or update teacher entry in Faculty Directory as Invited
+          const existingIdx = this.facultyDirectory.findIndex(
+            f => (f.email || '').toLowerCase() === trimmedEmail.toLowerCase()
+          );
+          const invitedMember = {
+            full_name: trimmedName,
+            email: trimmedEmail,
+            department: this.inviteDepartment,
+            role: this.inviteDesignation,
+            status: 'Invited',
+            courses: [...this.inviteCourses],
+            totalStudents: 0,
+            assessmentsCreated: 0,
+            aiGenerationsUsed: 0,
+            facultyId: this.inviteFacultyId,
+            inviteCode: response.code
+          };
+          if (existingIdx >= 0) {
+            this.facultyDirectory.splice(existingIdx, 1, {
+              ...this.facultyDirectory[existingIdx],
+              ...invitedMember
+            });
+          } else {
+            this.facultyDirectory.unshift(invitedMember);
+          }
+
+          this.generatingInvite = false;
+          alert(response.message || `Invitation code generated successfully! Share ${response.code} with ${trimmedEmail}.`);
+        }
       } catch (err) {
-        alert(err.message || 'Sign in as an Admin to send invitations.');
+        alert(err.message || 'Failed to generate invitation code.');
+      } finally {
+        this.generatingInvite = false;
+      }
+    },
+    async copyInviteCode() {
+      if (this.generatedInviteCode) {
+        await navigator.clipboard.writeText(this.generatedInviteCode);
+        alert('Invitation code copied to clipboard!');
+      }
+    },
+    async revokeInviteCode() {
+      if (!this.generatedInviteCode) return;
+      const codeToRevoke = this.generatedInviteCode;
+      try {
+        await apiFetch('/auth/revoke-invite', {
+          method: 'POST',
+          body: JSON.stringify({ code: codeToRevoke })
+        });
+        this.facultyDirectory = this.facultyDirectory.filter(
+          f => !(f.inviteCode === codeToRevoke && f.status === 'Invited')
+        );
+        alert('Invitation code revoked successfully.');
+        this.generatedInviteCode = null;
+      } catch (err) {
+        alert(err.message || 'Failed to revoke invitation code.');
       }
     }
   },
@@ -3343,7 +6463,7 @@ export default {
       // Keep defaults
     }
     try {
-      const res = await apiFetch('/admin/overview');
+      const res = await apiFetch('/admin/overview', { optionalAuth: true });
       if (res?.success && res.counts) {
         if (res.counts.departments) this.summaryMetrics.totalDepartments = res.counts.departments;
         if (res.counts.programs) this.summaryMetrics.totalPrograms = res.counts.programs;
