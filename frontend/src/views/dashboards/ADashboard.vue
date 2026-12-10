@@ -1237,7 +1237,7 @@
                   <div class="relative flex-1 min-w-[120px]">
                     <button
                       type="button"
-                      @click="openCourseActionMenu(course)"
+                      @click.stop="openCourseActionMenu(course, $event)"
                       class="w-full px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-indigo-300 hover:text-indigo-700 hover:bg-indigo-50 transition-colors flex items-center justify-center gap-1.5"
                     >
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
@@ -1247,8 +1247,9 @@
                     <!-- Dropdown Menu -->
                     <div
                       v-show="courseActionMenuOpen === course.code"
-                      @click.outside="courseActionMenuOpen = null"
-                      class="absolute bottom-full left-0 right-0 mb-1 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-10 min-w-[160px]"
+                      @click.stop
+                      :style="actionMenuStyle"
+                      class="fixed bg-white border border-slate-200 rounded-lg shadow-xl py-1 z-[60] min-w-[185px]"
                     >
                       <button
                         type="button"
@@ -1369,7 +1370,7 @@
                       <div class="relative inline-flex">
                         <button
                           type="button"
-                          @click="openCourseActionMenu(course)"
+                          @click.stop="openCourseActionMenu(course, $event)"
                           class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-indigo-300 hover:text-indigo-700 hover:bg-indigo-50 transition-colors flex items-center gap-1.5"
                         >
                           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
@@ -1378,8 +1379,9 @@
                         </button>
                         <div
                           v-show="courseActionMenuOpen === course.code"
-                          @click.outside="courseActionMenuOpen = null"
-                          class="absolute right-0 bottom-full mb-1 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-10 min-w-[160px]"
+                          @click.stop
+                          :style="actionMenuStyle"
+                          class="fixed bg-white border border-slate-200 rounded-lg shadow-xl py-1 z-[60] min-w-[185px]"
                         >
                           <button
                             type="button"
@@ -1646,7 +1648,7 @@
                   <div class="relative flex-1 min-w-[100px]">
                     <button
                       type="button"
-                      @click="openTeacherActionMenu(member)"
+                      @click.stop="openTeacherActionMenu(member, $event)"
                       class="w-full px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-amber-300 hover:text-amber-700 hover:bg-amber-50 transition-colors flex items-center justify-center gap-1.5"
                     >
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
@@ -1655,8 +1657,9 @@
                     </button>
                     <div
                       v-show="teacherActionMenuOpen === member.email"
-                      @click.outside="teacherActionMenuOpen = null"
-                      class="absolute bottom-full left-0 right-0 mb-1 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-10 min-w-[180px]"
+                      @click.stop
+                      :style="actionMenuStyle"
+                      class="fixed bg-white border border-slate-200 rounded-lg shadow-xl py-1 z-[60] min-w-[195px]"
                     >
                       <button
                         type="button"
@@ -1794,7 +1797,7 @@
                       <div class="relative inline-flex">
                         <button
                           type="button"
-                          @click="openTeacherActionMenu(member)"
+                          @click.stop="openTeacherActionMenu(member, $event)"
                           class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-amber-300 hover:text-amber-700 hover:bg-amber-50 transition-colors flex items-center gap-1.5"
                         >
                           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
@@ -1803,8 +1806,9 @@
                         </button>
                         <div
                           v-show="teacherActionMenuOpen === member.email"
-                          @click.outside="teacherActionMenuOpen = null"
-                          class="absolute right-0 bottom-full mb-1 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-10 min-w-[180px]"
+                          @click.stop
+                          :style="actionMenuStyle"
+                          class="fixed bg-white border border-slate-200 rounded-lg shadow-xl py-1 z-[60] min-w-[195px]"
                         >
                           <button
                             type="button"
@@ -2075,7 +2079,7 @@
                   <div class="relative flex-1 min-w-[100px]">
                     <button
                       type="button"
-                      @click="openStudentActionMenu(stu)"
+                      @click.stop="openStudentActionMenu(stu, $event)"
                       class="w-full px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-emerald-300 hover:text-emerald-700 hover:bg-emerald-50 transition-colors flex items-center justify-center gap-1.5"
                     >
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
@@ -2084,8 +2088,9 @@
                     </button>
                     <div
                       v-show="studentActionMenuOpen === stu.email"
-                      @click.outside="studentActionMenuOpen = null"
-                      class="absolute bottom-full left-0 right-0 mb-1 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-10 min-w-[160px]"
+                      @click.stop
+                      :style="actionMenuStyle"
+                      class="fixed bg-white border border-slate-200 rounded-lg shadow-xl py-1 z-[60] min-w-[185px]"
                     >
                       <button
                         type="button"
@@ -2203,7 +2208,7 @@
                       <div class="relative inline-flex">
                         <button
                           type="button"
-                          @click="openStudentActionMenu(stu)"
+                          @click.stop="openStudentActionMenu(stu, $event)"
                           class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-emerald-300 hover:text-emerald-700 hover:bg-emerald-50 transition-colors flex items-center gap-1.5"
                         >
                           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
@@ -2212,8 +2217,9 @@
                         </button>
                         <div
                           v-show="studentActionMenuOpen === stu.email"
-                          @click.outside="studentActionMenuOpen = null"
-                          class="absolute right-0 bottom-full mb-1 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-10 min-w-[160px]"
+                          @click.stop
+                          :style="actionMenuStyle"
+                          class="fixed bg-white border border-slate-200 rounded-lg shadow-xl py-1 z-[60] min-w-[185px]"
                         >
                           <button
                             type="button"
@@ -4910,6 +4916,7 @@ export default {
       studentStatusFilter: 'ALL',
       studentViewMode: 'cards',
       studentActionMenuOpen: null,
+      actionMenuStyle: {},
       showRegisterStudent: false,
       newStudent: {
         full_name: '',
@@ -5415,6 +5422,78 @@ export default {
         { label: 'Used (Semester)', value: this.aiUsageSummary.thisSemester, color: '#4F46E5' },
         { label: 'Remaining', value: this.aiUsageSummary.remainingAllocation, color: '#10B981' }
       ];
+    },
+    aiUsageSummary() {
+      return {
+        todayCount: 12,
+        thisMonth: 64,
+        thisSemester: 142,
+        totalAllocation: this.subscriptionPlan.semesterAllocation,
+        remainingAllocation: Math.max(0, this.subscriptionPlan.semesterAllocation - 142)
+      };
+    },
+    activeTeachersCount() {
+      return this.facultyDirectory.filter(t => t.aiGenerationsUsed > 0).length;
+    },
+    topCourseName() {
+      const top = this.aiUsageByTeacherBars.reduce((a, b) => a.value > b.value ? a : b, { label: 'CS-401' });
+      return top.label;
+    },
+    deptUsageSummary() {
+      const deptMap = {};
+      (this.facultyDirectory || []).forEach(t => {
+        if (t.aiGenerationsUsed > 0) {
+          const dept = t.department;
+          if (!deptMap[dept]) {
+            deptMap[dept] = { deptName: dept, shortName: dept.split(' ').map(w => w[0]).join('').toUpperCase(), totalGens: 0, teacherCount: 0, activeUsers: 0 };
+          }
+          deptMap[dept].totalGens += t.aiGenerationsUsed;
+          deptMap[dept].teacherCount++;
+          deptMap[dept].activeUsers++;
+        }
+      });
+      return Object.values(deptMap).sort((a, b) => b.totalGens - a.totalGens);
+    },
+    deptUsageTrend() {
+      return (this.aiUsageByDeptBars || []).map(d => ({ label: d.label, value: d.value }));
+    },
+    teacherUsage() {
+      return (this.facultyDirectory || []).filter(t => t.aiGenerationsUsed > 0).map(t => ({
+        fullName: t.full_name || t.name,
+        department: t.department,
+        courseName: (t.courses || [])[0] || 'N/A',
+        gensToday: Math.floor(t.aiGenerationsUsed / 10) || 1,
+        dailyQuota: this.subscriptionPlan.dailyCourseLimit,
+        quotaRemaining: Math.max(0, this.subscriptionPlan.dailyCourseLimit - (Math.floor(t.aiGenerationsUsed / 10) || 1)),
+        lastGenDate: '2026-12-10',
+        facultyId: t.facultyId
+      }));
+    },
+    courseUsage() {
+      const courseMap = {};
+      (this.facultyDirectory || []).forEach(t => {
+        (t.courses || []).forEach(c => {
+          if (!courseMap[c]) {
+            courseMap[c] = { code: c, name: c, totalGens: 0, uniqueTeachers: 0 };
+          }
+          courseMap[c].totalGens += t.aiGenerationsUsed / (t.courses?.length || 1);
+          courseMap[c].uniqueTeachers++;
+        });
+      });
+      return Object.values(courseMap).sort((a, b) => b.totalGens - a.totalGens).map(c => ({
+        ...c,
+        totalGens: Math.round(c.totalGens),
+        dailyAvg: Math.round(c.totalGens / 30)
+      }));
+    },
+    dailyResetTime() {
+      return '12:00 AM UTC';
+    },
+    semesterResetDate() {
+      return 'June 30, 2027';
+    },
+    activeAiUsersCount() {
+      return this.facultyDirectory.filter(t => t.aiGenerationsUsed > 0).length;
     },
     filteredStudentsDirectory() {
       const q = (this.studentSearchQuery || '').trim().toLowerCase();
@@ -5962,8 +6041,31 @@ export default {
         this.courseEditForm.status = course.status;
       }
     },
-    openCourseActionMenu(course) {
-      this.courseActionMenuOpen = this.courseActionMenuOpen === course.code ? null : course.code;
+    closeAllActionMenus() {
+      this.courseActionMenuOpen = null;
+      this.teacherActionMenuOpen = null;
+      this.studentActionMenuOpen = null;
+    },
+    computeActionMenuPosition(event, estimatedHeight = 290) {
+      const target = event?.currentTarget;
+      if (!target || typeof target.getBoundingClientRect !== 'function') {
+        return { top: '120px', right: '24px' };
+      }
+      const rect = target.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const right = Math.max(8, Math.round(window.innerWidth - rect.right));
+      if (spaceBelow >= estimatedHeight || spaceBelow >= rect.top) {
+        return { top: `${Math.round(rect.bottom + 4)}px`, right: `${right}px` };
+      }
+      return { bottom: `${Math.round(window.innerHeight - rect.top + 4)}px`, right: `${right}px` };
+    },
+    openCourseActionMenu(course, event) {
+      const next = this.courseActionMenuOpen === course.code ? null : course.code;
+      this.closeAllActionMenus();
+      if (next) {
+        this.actionMenuStyle = this.computeActionMenuPosition(event, 300);
+        this.courseActionMenuOpen = next;
+      }
     },
     addCourseAssignment() {
       if (!this.selectedCourse || !this.newCourseAssignment.title.trim()) return;
@@ -5984,8 +6086,13 @@ export default {
       asg.status = asg.status === 'Open' ? 'Closed' : 'Open';
     },
     // Teacher methods
-    openTeacherActionMenu(member) {
-      this.teacherActionMenuOpen = this.teacherActionMenuOpen === member.email ? null : member.email;
+    openTeacherActionMenu(member, event) {
+      const next = this.teacherActionMenuOpen === member.email ? null : member.email;
+      this.closeAllActionMenus();
+      if (next) {
+        this.actionMenuStyle = this.computeActionMenuPosition(event, 340);
+        this.teacherActionMenuOpen = next;
+      }
     },
     openTeacherDetailModal(member, tab = 'overview') {
       this.selectedCourse = member; // reuse selectedCourse for teacher detail
@@ -6000,8 +6107,13 @@ export default {
       member.status = (member.status || 'Active') === 'Active' ? 'Inactive' : 'Active';
     },
     // Student methods
-    openStudentActionMenu(stu) {
-      this.studentActionMenuOpen = this.studentActionMenuOpen === stu.email ? null : stu.email;
+    openStudentActionMenu(stu, event) {
+      const next = this.studentActionMenuOpen === stu.email ? null : stu.email;
+      this.closeAllActionMenus();
+      if (next) {
+        this.actionMenuStyle = this.computeActionMenuPosition(event, 260);
+        this.studentActionMenuOpen = next;
+      }
     },
     openStudentDetailModal(stu, tab = 'overview') {
       this.selectedCourseForStudents = stu; // reuse
@@ -6449,6 +6561,8 @@ export default {
     }
   },
   async mounted() {
+    document.addEventListener('click', this.closeAllActionMenus);
+    window.addEventListener('scroll', this.closeAllActionMenus, true);
     try {
       const coursesRes = await apiFetch('/courses');
       if (coursesRes?.success && Array.isArray(coursesRes.courses) && coursesRes.courses.length > 0) {
@@ -6565,6 +6679,10 @@ export default {
     } catch {
       // Keep default analytics when not signed in as admin
     }
+  },
+  beforeUnmount() {
+    document.removeEventListener('click', this.closeAllActionMenus);
+    window.removeEventListener('scroll', this.closeAllActionMenus, true);
   }
 }
 </script>
