@@ -14,6 +14,7 @@ import SDashboard from '../views/dashboards/SDashboard.vue';
 import TDashboard from '../views/dashboards/TDashboard.vue';
 import ADashboard from '../views/dashboards/ADashboard.vue';
 import SADashboard from '../views/dashboards/SADashboard.vue';
+import HODDashboard from '../views/dashboards/HODDashboard.vue';
 
 const routes = [
   { path: '/', name: 'Home', component: HomeView },
@@ -30,7 +31,8 @@ const routes = [
   { path: '/sdashboard', name: 'SDashboard', component: SDashboard },
   { path: '/tdashboard', name: 'TDashboard', component: TDashboard },
   { path: '/adashboard', name: 'ADashboard', component: ADashboard },
-  { path: '/superadmindashboard', name: 'SADashboard', component: SADashboard }
+  { path: '/superadmindashboard', name: 'SADashboard', component: SADashboard },
+  { path: '/hoddashboard', name: 'HODDashboard', component: HODDashboard }
 ];
 
 const router = createRouter({
