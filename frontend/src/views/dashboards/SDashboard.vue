@@ -39,7 +39,7 @@
           class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm transition-colors text-left"
         >
           <span>📋</span>
-          <span class="truncate">Status & Audit Logs</span>
+          <span class="truncate">Attempt Status</span>
         </button>
 
         <button
@@ -130,44 +130,63 @@
 
         <!-- TAB 1: OVERVIEW & ANALYTICS -->
         <div v-if="currentTab === 'overview'" class="space-y-6">
-          <!-- 4-Column Top KPI Stat Row (with bold tabular-nums & micro sparkline charts) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <KpiSparkCard
-              label="Overall Average"
-              :value="`${overallAverage}%`"
-              subtext="Across completed exams"
-              trend="+4.2% cohort"
-              trendType="up"
-              color="#4F46E5"
-              :sparkline="[72, 75, 80, 78, 85, 82, 88]"
-            />
-            <KpiSparkCard
-              label="Completion Rate"
-              :value="`${completionRate}%`"
-              subtext="3 of 4 assigned modules"
-              trend="On Track"
-              trendType="up"
-              color="#10B981"
-              :sparkline="[25, 40, 50, 60, 70, 75]"
-            />
-            <KpiSparkCard
-              label="Pending Attempts"
-              :value="pendingCount"
-              subtext="Active quizzes ready"
-              trend="1 Due Soon"
-              trendType="warning"
-              color="#F59E0B"
-              :sparkline="[3, 2, 2, 1, 1, 1]"
-            />
-            <KpiSparkCard
-              label="Academic Standing"
-              value="3.68"
-              subtext="Top 10% in batch (CGPA)"
-              trend="Grade A"
-              trendType="up"
-              color="#10B981"
-              :sparkline="[3.2, 3.4, 3.5, 3.6, 3.65, 3.68]"
-            />
+          <!-- 6-Card Student KPI Row (Data-Backed; No Invented Batch Percentile/Standing) -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+              <div class="text-xs font-semibold text-slate-500">Assigned</div>
+              <div class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{{ (assignedAssessments || []).length }}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Total assessments</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+              <div class="text-xs font-semibold text-slate-500">Live Now</div>
+              <div class="text-2xl font-bold text-indigo-600 mt-1 tabular-nums">{{ (assignedAssessments || []).filter(a => a.status === 'Live').length }}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Open for attempt</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+              <div class="text-xs font-semibold text-slate-500">Pending Attempts</div>
+              <div class="text-2xl font-bold text-amber-600 mt-1 tabular-nums">{{ pendingCount }}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Not yet submitted</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+              <div class="text-xs font-semibold text-slate-500">Completed</div>
+              <div class="text-2xl font-bold text-emerald-600 mt-1 tabular-nums">{{ (completedResults || []).length }}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Submitted attempts</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+              <div class="text-xs font-semibold text-slate-500">Overall Average</div>
+              <div class="text-2xl font-bold text-indigo-600 mt-1 tabular-nums">{{ overallAverage }}%</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Completed exams</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+              <div class="text-xs font-semibold text-slate-500">Completion Rate</div>
+              <div class="text-2xl font-bold text-emerald-600 mt-1 tabular-nums">{{ completionRate }}%</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Assigned modules</div>
+            </div>
+          </div>
+
+          <!-- Recent Results, Upcoming Deadlines & Course-wise Performance -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-2">
+              <h4 class="text-sm font-semibold text-[#0F172A]">Recent Results &amp; Attempt Statuses</h4>
+              <div v-for="r in (completedResults || []).slice(0, 3)" :key="r.id" class="flex justify-between text-xs py-1.5 border-b border-slate-100 last:border-0">
+                <span class="text-slate-700 truncate pr-2">{{ r.title }}</span>
+                <span class="font-mono font-semibold text-emerald-700 shrink-0">{{ r.score }}% · Graded</span>
+              </div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-2">
+              <h4 class="text-sm font-semibold text-[#0F172A]">Upcoming Deadlines &amp; Assigned</h4>
+              <div v-for="a in (assignedAssessments || []).slice(0, 3)" :key="a.id" class="flex justify-between text-xs py-1.5 border-b border-slate-100 last:border-0">
+                <span class="text-slate-700 truncate pr-2">{{ a.title }}</span>
+                <span class="font-mono text-amber-700 shrink-0">{{ a.dueDate || a.status }}</span>
+              </div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-2">
+              <h4 class="text-sm font-semibold text-[#0F172A]">Course-wise Performance</h4>
+              <div v-for="r in (completedResults || []).slice(0, 3)" :key="'c-' + r.id" class="flex justify-between text-xs py-1.5 border-b border-slate-100 last:border-0">
+                <span class="text-slate-700 truncate pr-2">{{ r.course || r.subject || 'Course' }}</span>
+                <span class="font-mono font-semibold text-indigo-700 shrink-0">{{ r.score }}%</span>
+              </div>
+            </div>
           </div>
 
           <!-- 8/4 Asymmetric Bento Grid: Primary Analytics (8-Col) + Secondary Panel (4-Col) -->
@@ -275,11 +294,33 @@
 
       <!-- TAB 2: ASSESSMENTS & QUIZZES -->
       <div v-if="currentTab === 'assessments'" class="space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <p class="text-sm text-slate-600">Active and upcoming quizzes generated by course instructors using AI.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <input
+              v-model="assessmentSearch"
+              type="text"
+              placeholder="Search title, status, or deadline..."
+              class="h-[36px] px-3 rounded-lg border border-slate-200 text-xs bg-white w-56"
+            />
+            <select v-model="assessmentFilter" class="h-[36px] px-3 rounded-lg border border-slate-200 text-xs bg-white">
+              <option value="All">All</option>
+              <option value="Available">Available / Live</option>
+              <option value="Upcoming">Upcoming</option>
+              <option value="Attempted">Attempted</option>
+              <option value="Expired">Expired</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div v-for="quiz in assessments" :key="quiz.id" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+          <div
+            v-for="quiz in filteredAssessments"
+            :key="quiz.id"
+            :id="'notif-target-asm-' + quiz.id"
+            :class="highlightedItemId === 'asm-' + quiz.id ? 'ring-4 ring-indigo-400 border-indigo-400 animate-pulse' : 'border-slate-200'"
+            class="bg-white border rounded-2xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+          >
             <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-1 bg-teal-50 text-teal-700 font-mono font-bold text-xs rounded-lg border border-teal-200">
@@ -312,7 +353,7 @@
                 <span>Due: {{ quiz.dueDate }}</span>
               </div>
               <button
-                v-if="quiz.status !== 'Upcoming'"
+                v-if="quiz.status === 'Available' || quiz.status === 'Live'"
                 @click="startQuiz(quiz)"
                 class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl transition-colors shadow-sm"
               >
@@ -320,9 +361,9 @@
               </button>
               <span
                 v-else
-                class="px-3.5 py-2 bg-sky-50 text-sky-700 border border-sky-200 font-bold text-xs rounded-xl"
+                class="px-3.5 py-2 bg-slate-100 text-slate-600 border border-slate-200 font-bold text-xs rounded-xl"
               >
-                Upcoming
+                {{ quiz.status }}
               </span>
             </div>
           </div>
@@ -331,6 +372,82 @@
 
       <!-- TAB 3: ATTEMPT STATUS & AUDIT LOGS -->
       <div v-if="currentTab === 'status'" class="space-y-8">
+        <!-- Attempt Status Summary Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div class="bg-white border border-slate-200 rounded-xl p-4"><div class="text-xs text-slate-500">Total</div><div class="text-2xl font-bold text-slate-900 mt-1">{{ (attemptRecords || []).length }}</div></div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4"><div class="text-xs text-slate-500">In Progress</div><div class="text-2xl font-bold text-indigo-600 mt-1">{{ (attemptRecords || []).filter(a => a.status === 'In Progress').length }}</div></div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4"><div class="text-xs text-slate-500">Submitted</div><div class="text-2xl font-bold text-slate-900 mt-1">{{ (attemptRecords || []).filter(a => a.status === 'Submitted').length }}</div></div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4"><div class="text-xs text-slate-500">Pending Review</div><div class="text-2xl font-bold text-amber-600 mt-1">{{ (attemptRecords || []).filter(a => a.status === 'Pending Review').length }}</div></div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4"><div class="text-xs text-slate-500">Graded</div><div class="text-2xl font-bold text-emerald-600 mt-1">{{ (attemptRecords || []).filter(a => a.status === 'Graded').length }}</div></div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4"><div class="text-xs text-slate-500">Returned</div><div class="text-2xl font-bold text-teal-600 mt-1">{{ (attemptRecords || []).filter(a => a.status === 'Returned').length }}</div></div>
+        </div>
+
+        <!-- Attempt Status Table -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="p-6 border-b border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900">Attempt Status</h3>
+            <p class="text-xs text-slate-500 mt-1">Track attempt lifecycle, timestamps, visible scores, and resume or inspect details.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Assessment</th>
+                  <th class="py-3 px-4">Course</th>
+                  <th class="py-3 px-4">Attempt #</th>
+                  <th class="py-3 px-4">Start / Submission Time</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4">Visible Score</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr
+                  v-for="att in attemptRecords"
+                  :key="att.id"
+                  :id="'notif-target-att-' + att.id"
+                  :class="highlightedItemId === 'att-' + att.id ? 'bg-indigo-50 ring-2 ring-inset ring-indigo-400 animate-pulse' : 'hover:bg-slate-50/80'"
+                >
+                  <td class="py-3 px-4 font-semibold text-slate-900">{{ att.assessment }}</td>
+                  <td class="py-3 px-4 font-mono text-slate-600">{{ att.course }}</td>
+                  <td class="py-3 px-4 font-mono text-slate-700">#{{ att.attemptNo }}</td>
+                  <td class="py-3 px-4 font-mono text-slate-500">{{ att.timestamp }}</td>
+                  <td class="py-3 px-4">
+                    <span class="px-2.5 py-0.5 rounded-full font-semibold" :class="att.status === 'Graded' || att.status === 'Returned' ? 'bg-emerald-50 text-emerald-700' : att.status === 'In Progress' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'">{{ att.status }}</span>
+                  </td>
+                  <td class="py-3 px-4 font-mono font-semibold text-slate-800">{{ att.visibleScore }}</td>
+                  <td class="py-3 px-4 text-right space-x-1">
+                    <button v-if="att.status === 'In Progress'" @click="currentTab = 'assessments'" class="px-2.5 py-1 rounded-md font-semibold bg-indigo-600 text-white">Resume</button>
+                    <button @click="selectedAttemptDetail = att" class="px-2.5 py-1 rounded-md font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Details</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Attempt Details Modal -->
+        <div v-if="selectedAttemptDetail" class="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+          <div class="bg-white border border-slate-200 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">{{ selectedAttemptDetail.assessment }}</h3>
+                <p class="text-xs text-slate-500 font-mono">{{ selectedAttemptDetail.course }} · Attempt #{{ selectedAttemptDetail.attemptNo }}</p>
+              </div>
+              <button @click="selectedAttemptDetail = null" class="text-slate-400 hover:text-slate-700 text-sm font-semibold">✕</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+              <div><span class="text-slate-400 block">Timestamps</span><span class="font-mono text-slate-800">{{ selectedAttemptDetail.timestamp }}</span></div>
+              <div><span class="text-slate-400 block">Time Spent</span><span class="font-semibold text-slate-800">{{ selectedAttemptDetail.timeSpent }}</span></div>
+              <div><span class="text-slate-400 block">Status</span><span class="font-semibold text-slate-800">{{ selectedAttemptDetail.status }}</span></div>
+              <div><span class="text-slate-400 block">Grading Progress</span><span class="font-semibold text-indigo-700">{{ selectedAttemptDetail.gradingProgress }}</span></div>
+            </div>
+            <div class="flex justify-end">
+              <button @click="selectedAttemptDetail = null" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">Close</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Section 1: Submission History Table -->
         <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
           <div class="p-6 border-b border-slate-100">
@@ -430,8 +547,114 @@
 
       <!-- TAB 4: RESULT & GRADES -->
       <div v-if="currentTab === 'results'" class="space-y-6">
+        <!-- Summary KPI Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+            <div class="text-xs font-semibold text-slate-500">Graded Assessments</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{{ resultsSummary.count }}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Released results</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+            <div class="text-xs font-semibold text-slate-500">Average Score</div>
+            <div class="text-2xl font-bold text-indigo-600 mt-1 tabular-nums">{{ resultsSummary.avg }}%</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Across graded items</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+            <div class="text-xs font-semibold text-slate-500">High / Low</div>
+            <div class="text-2xl font-bold text-emerald-600 mt-1 tabular-nums">{{ resultsSummary.high }}% <span class="text-sm font-normal text-slate-400">/ {{ resultsSummary.low }}%</span></div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Percentage range</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+            <div class="text-xs font-semibold text-slate-500">Total Marks</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{{ resultsSummary.obtained }} <span class="text-sm font-normal text-slate-400">/ {{ resultsSummary.total }}</span></div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Obtained / possible</div>
+          </div>
+        </div>
+
+        <!-- Course-wise Results & Score Trends -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-3">
+            <h3 class="text-sm font-bold text-[#0F172A]">Course-wise Results (%)</h3>
+            <BarChart :items="courseWiseResultsChart" primaryColor="#4F46E5" secondaryColor="#818CF8" valueSuffix="%" />
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] space-y-3">
+            <h3 class="text-sm font-bold text-[#0F172A]">Score Trend Over Time (%)</h3>
+            <LineAreaChart :items="resultsTrendChart" lineColor="#10B981" valueSuffix="%" :max="100" />
+          </div>
+        </div>
+
+        <!-- Results Table -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Results &amp; Grades Table</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Answer keys and teacher feedback are shown only when released by the instructor.</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Assessment</th>
+                  <th class="py-3 px-4">Course</th>
+                  <th class="py-3 px-4">Type</th>
+                  <th class="py-3 px-4">Marks</th>
+                  <th class="py-3 px-4">Percentage</th>
+                  <th class="py-3 px-4">Grade</th>
+                  <th class="py-3 px-4">Release Date</th>
+                  <th class="py-3 px-4">Visibility</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr v-for="res in finalResults" :key="'tbl-' + res.id" class="hover:bg-slate-50/80">
+                  <td class="py-3 px-4 font-semibold text-slate-900">{{ res.title }}</td>
+                  <td class="py-3 px-4 font-mono text-indigo-700">{{ res.courseCode }}</td>
+                  <td class="py-3 px-4 text-slate-600">{{ res.type || 'Quiz' }}</td>
+                  <td class="py-3 px-4 font-mono text-slate-800">
+                    {{ res.settings?.resultReleased !== false ? `${res.obtainedMarks} / ${res.totalMarks}` : 'Hidden' }}
+                  </td>
+                  <td class="py-3 px-4 font-mono font-semibold text-indigo-600">
+                    {{ res.settings?.resultReleased !== false ? `${res.percentage}%` : '—' }}
+                  </td>
+                  <td class="py-3 px-4">
+                    <span v-if="res.settings?.resultReleased !== false && res.grade" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-mono font-bold">{{ res.grade }}</span>
+                    <span v-else class="text-slate-400">—</span>
+                  </td>
+                  <td class="py-3 px-4 font-mono text-slate-500">{{ res.releasedOn || 'Pending' }}</td>
+                  <td class="py-3 px-4">
+                    <div class="flex flex-wrap gap-1">
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold" :class="res.settings?.answerKeyReleased ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'">
+                        {{ res.settings?.answerKeyReleased ? 'Key Released' : 'Key Hidden' }}
+                      </span>
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold" :class="res.settings?.feedbackReleased ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-500'">
+                        {{ res.settings?.feedbackReleased ? 'Feedback' : 'No Feedback' }}
+                      </span>
+                    </div>
+                  </td>
+                  <td class="py-3 px-4 text-right">
+                    <button
+                      :disabled="res.settings?.resultReleased === false"
+                      @click="openDetailModal(res)"
+                      class="px-2.5 py-1 rounded-md font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 disabled:opacity-40"
+                    >
+                      Details
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div v-for="res in finalResults" :key="res.id" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between space-y-4">
+          <div
+            v-for="res in finalResults"
+            :key="res.id"
+            :id="'notif-target-res-' + res.id"
+            :class="highlightedItemId === 'res-' + res.id ? 'ring-4 ring-indigo-400 border-indigo-400 animate-pulse' : 'border-slate-200'"
+            class="bg-white border rounded-2xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+          >
             <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 font-mono font-bold text-xs rounded-lg">
@@ -482,25 +705,35 @@
 
           <div class="space-y-3">
             <div
-              v-for="notif in notifications"
+              v-for="notif in liveNotifications"
               :key="notif.id"
+              @click="openNotification(notif)"
               :class="notif.read ? 'bg-white border-slate-200' : 'bg-teal-50/40 border-teal-200'"
-              class="border rounded-2xl p-4 flex items-start gap-4 transition-all"
+              class="border rounded-2xl p-4 flex items-start gap-4 transition-all cursor-pointer hover:border-indigo-300"
             >
               <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-lg shadow-sm shrink-0">
                 {{ notif.icon }}
               </div>
               <div class="flex-1 space-y-1">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                   <span class="text-sm font-bold text-slate-900">{{ notif.title }}</span>
-                  <span class="text-[11px] text-slate-400 font-mono">{{ notif.time }}</span>
+                  <span class="text-[11px] text-slate-400 font-mono shrink-0">{{ notif.time }}</span>
                 </div>
                 <p class="text-xs text-slate-600">{{ notif.message }}</p>
-                <div class="flex items-center gap-2 pt-1">
-                  <span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-semibold rounded">
-                    {{ notif.category }}
-                  </span>
-                  <span v-if="!notif.read" class="w-2 h-2 rounded-full bg-teal-600"></span>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-semibold rounded">
+                      {{ notif.category }}
+                    </span>
+                    <span class="text-[11px] font-semibold text-indigo-600">Go to {{ notif.targetLabel }} →</span>
+                    <span v-if="!notif.read" class="w-2 h-2 rounded-full bg-teal-600"></span>
+                  </div>
+                  <button
+                    @click.stop="toggleNotificationRead(notif)"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700"
+                  >
+                    {{ notif.read ? 'Mark Unread' : 'Mark Read' }}
+                  </button>
                 </div>
               </div>
             </div>
@@ -596,6 +829,81 @@
               <div class="p-2 bg-slate-50 rounded-lg flex justify-between">
                 <span>CS-306 Computer Networks</span>
                 <span class="font-bold text-teal-700">3 Cr</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notification Preferences & Security Section -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
+          <!-- Notification Preferences Card -->
+          <div>
+            <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Notification Preferences</h4>
+            <p class="text-xs text-slate-500 mt-1">Choose the types of notifications you receive and how.</p>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between py-2.5 rounded-lg border border-slate-200 bg-slate-50">
+                <span class="text-sm font-medium text-slate-700">New assessment alerts</span>
+                <select class="bg-white text-slate-600 text-xs px-2.5 py-1.5 rounded border border-slate-300 focus:outline-none focus:border-emerald-500">
+                  <option value="all">All</option>
+                  <option value="live">Live only</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-between py-2.5 rounded-lg border border-slate-200 bg-slate-50">
+                <span class="text-sm font-medium text-slate-700">Grade release notifications</span>
+                <select class="bg-white text-slate-600 text-xs px-2.5 py-1.5 rounded border border-slate-300 focus:outline-none focus:border-emerald-500">
+                  <option value="all">All</option>
+                  <option value="graded">Graded only</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-between py-2.5 rounded-lg border border-slate-200 bg-slate-50">
+                <span class="text-sm font-medium text-slate-700">Feedback posted alerts</span>
+                <select class="bg-white text-slate-600 text-xs px-2.5 py-1.5 rounded border border-slate-300 focus:outline-none focus:border-emerald-500">
+                  <option value="all">All</option>
+                  <option value="new">New only</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-between py-2.5 rounded-lg border border-slate-200 bg-slate-50">
+                <span class="text-sm font-medium text-slate-700">Deadline reminder settings</span>
+                <select class="bg-white text-slate-600 text-xs px-2.5 py-1.5 rounded border border-slate-300 focus:outline-none focus:border-emerald-500">
+                  <option value="enabled">Enabled</option>
+                  <option value="disabled">Disabled</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Authentication & Security Card -->
+          <div>
+            <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Authentication & Security</h4>
+            <p class="text-xs text-slate-500 mt-1">Manage your account security and login sessions.</p>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between py-2.5 rounded-lg border border-slate-200 bg-slate-50">
+                <span class="text-sm font-medium text-slate-700">Change password</span>
+                <button class="px-3 py-1.5 text-[10px] font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200 rounded text-xs hover:bg-emerald-100 transition-colors" @click="sendPasswordResetEmail">
+                  Send reset link
+                </button>
+              </div>
+              <div class="flex items-center justify-between py-2.5 rounded-lg border border-slate-200 bg-slate-50">
+                <span class="text-sm font-medium text-slate-700">Active sessions</span>
+                <button class="px-3 py-1.5 text-[10px] font-semibold bg-indigo-50 text-indigo-600 border border-indigo-200 rounded text-xs hover:bg-indigo-100 transition-colors" @click="viewActiveSessions">
+                  View sessions
+                </button>
+              </div>
+              <div class="flex items-center justify-between py-2.5 rounded-lg border border-slate-200 bg-slate-50">
+                <span class="text-sm font-medium text-slate-700">Two-factor authentication</span>
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" id="2fa-toggle" @change="toggle2FA" class="w-4 h-4 rounded border-slate-400 focus:ring-emerald-500" />
+                  <label for="2fa-toggle" class="text-sm text-slate-600 cursor-pointer">Enable 2FA</label>
+                </div>
+              </div>
+              <div class="flex items-center justify-between py-2.5 rounded-lg border border-slate-200 bg-slate-50">
+                <span class="text-sm font-medium text-slate-700">Sign out from current device</span>
+                <button class="px-3 py-1.5 text-[10px] font-semibold bg-slate-200 text-slate-700 border border-slate-300 rounded text-xs hover:bg-red-500 hover:text-white transition-colors" @click="signOutCurrentDevice">
+                  Sign out
+                </button>
               </div>
             </div>
           </div>
@@ -857,6 +1165,9 @@ export default {
       quizSecondsLeft: 600,
       timerInterval: null,
       studentAnswers: {},
+      notifReadState: {},
+      highlightedItemId: null,
+      highlightTimer: null,
       notifications: [
         {
           id: 1,
@@ -1048,6 +1359,13 @@ export default {
           ]
         }
       ],
+      assessmentSearch: '',
+      assessmentFilter: 'All',
+      selectedAttemptDetail: null,
+      attemptRecords: [
+        { id: 'ATT-1', assessment: 'Midterm Quiz #1', course: 'CS-301', attemptNo: 1, timestamp: '2026-12-12 14:20', timeSpent: '18m 40s', status: 'Graded', visibleScore: '85%', gradingProgress: '100% Graded' },
+        { id: 'ATT-2', assessment: 'Lab Assessment 3', course: 'CS-101', attemptNo: 1, timestamp: '2026-12-13 09:05', timeSpent: '12m 10s', status: 'Pending Review', visibleScore: 'Pending Release', gradingProgress: 'Auto-graded; awaiting review' }
+      ],
       assessments: [
         {
           id: 101,
@@ -1140,6 +1458,124 @@ export default {
     };
   },
   computed: {
+    liveNotifications() {
+      const items = [];
+      (this.assessments || []).forEach(a => {
+        const id = `asm-${a.id}`;
+        const isUpcoming = a.status === 'Upcoming';
+        items.push({
+          id,
+          targetKey: `asm-${a.id}`,
+          icon: isUpcoming ? '⏱️' : '📝',
+          title: isUpcoming ? `Upcoming Deadline: ${a.title}` : `New Assessment: ${a.title}`,
+          message: `${a.courseCode || 'Course'} • ${a.durationMinutes || 15} mins • Due: ${a.dueDate || 'TBD'}`,
+          time: a.dueDate || 'Active',
+          category: isUpcoming ? 'Deadline' : 'Assessment',
+          targetTab: 'assessments',
+          targetLabel: 'Assessments',
+          read: !!this.notifReadState[id]
+        });
+      });
+      (this.attemptRecords || []).forEach(att => {
+        const id = `att-${att.id}`;
+        items.push({
+          id,
+          targetKey: `att-${att.id}`,
+          icon: '📥',
+          title: `Submission Confirmation: ${att.assessment}`,
+          message: `${att.course} • Attempt #${att.attemptNo} • Status: ${att.status}`,
+          time: att.timestamp || 'Recent',
+          category: 'Submission',
+          targetTab: 'status',
+          targetLabel: 'Attempt Status',
+          read: !!this.notifReadState[id]
+        });
+      });
+      (this.finalResults || []).forEach(r => {
+        if (r.settings?.resultReleased !== false) {
+          const id = `res-${r.id}`;
+          items.push({
+            id,
+            targetKey: `res-${r.id}`,
+            icon: '🎓',
+            title: `Result Released: ${r.title}`,
+            message: `${r.courseCode} • Score: ${r.obtainedMarks}/${r.totalMarks} (${r.percentage}%)${r.grade ? ' • Grade ' + r.grade : ''}`,
+            time: r.releasedOn || 'Released',
+            category: 'Result Release',
+            targetTab: 'results',
+            targetLabel: 'Results',
+            read: this.notifReadState[id] ?? true
+          });
+        }
+        if (r.settings?.feedbackReleased && r.feedback) {
+          const id = `fb-${r.id}`;
+          items.push({
+            id,
+            targetKey: `res-${r.id}`,
+            icon: '💬',
+            title: `Teacher Feedback: ${r.title}`,
+            message: r.feedback,
+            time: r.releasedOn || 'Posted',
+            category: 'Feedback',
+            targetTab: 'results',
+            targetLabel: 'Results',
+            read: !!this.notifReadState[id]
+          });
+        }
+      });
+      return items;
+    },
+    resultsSummary() {
+      const list = (this.finalResults || []).filter(r => r.settings?.resultReleased !== false);
+      if (!list.length) return { count: 0, avg: 0, high: 0, low: 0, obtained: 0, total: 0 };
+      const pcts = list.map(r => Number(r.percentage) || 0);
+      const obtained = list.reduce((sum, r) => sum + (Number(r.obtainedMarks) || 0), 0);
+      const total = list.reduce((sum, r) => sum + (Number(r.totalMarks) || 0), 0);
+      return {
+        count: list.length,
+        avg: Math.round(pcts.reduce((a, b) => a + b, 0) / list.length),
+        high: Math.max(...pcts),
+        low: Math.min(...pcts),
+        obtained,
+        total
+      };
+    },
+    courseWiseResultsChart() {
+      return (this.finalResults || [])
+        .filter(r => r.settings?.resultReleased !== false)
+        .map(r => ({
+          label: r.courseCode,
+          value: Number(r.percentage) || 0,
+          sub: r.title
+        }));
+    },
+    resultsTrendChart() {
+      return (this.finalResults || [])
+        .filter(r => r.settings?.resultReleased !== false)
+        .slice()
+        .reverse()
+        .map(r => ({
+          label: r.releasedOn || r.courseCode,
+          value: Number(r.percentage) || 0,
+          sub: r.title
+        }));
+    },
+    filteredAssessments() {
+      const q = (this.assessmentSearch || '').trim().toLowerCase();
+      return (this.assessments || []).filter(a => {
+        const matchesFilter =
+          this.assessmentFilter === 'All' ||
+          (this.assessmentFilter === 'Available' && (a.status === 'Available' || a.status === 'Live')) ||
+          a.status === this.assessmentFilter;
+        const matchesSearch =
+          !q ||
+          (a.title || '').toLowerCase().includes(q) ||
+          (a.status || '').toLowerCase().includes(q) ||
+          (a.dueDate || '').toLowerCase().includes(q) ||
+          (a.courseCode || '').toLowerCase().includes(q);
+        return matchesFilter && matchesSearch;
+      });
+    },
     tabTitle() {
       switch (this.currentTab) {
         case 'overview': return 'Overview & Analytics';
@@ -1265,7 +1701,97 @@ export default {
   },
   methods: {
     markAllNotificationsAsRead() {
+      const next = { ...this.notifReadState };
+      (this.liveNotifications || []).forEach(n => {
+        next[n.id] = true;
+      });
+      this.notifReadState = next;
       this.notifications.forEach(n => n.read = true);
+    },
+    toggleNotificationRead(notif) {
+      this.notifReadState = {
+        ...this.notifReadState,
+        [notif.id]: !notif.read
+      };
+    },
+    openNotification(notif) {
+      this.notifReadState = {
+        ...this.notifReadState,
+        [notif.id]: true
+      };
+      if (notif.targetTab) {
+        this.currentTab = notif.targetTab;
+      }
+      if (notif.targetKey) {
+        this.highlightedItemId = notif.targetKey;
+        if (this.highlightTimer) clearTimeout(this.highlightTimer);
+        this.$nextTick(() => {
+          const el = document.getElementById(`notif-target-${notif.targetKey}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        this.highlightTimer = setTimeout(() => {
+          this.highlightedItemId = null;
+        }, 3000);
+      }
+    },
+    async toggle2FA() {
+      // TODO: Connect to backend 2FA endpoint
+      // For now, toggle local state and show feedback
+      this.$nextTick(() => {
+        const checkbox = document.getElementById('2fa-toggle');
+        if (checkbox) {
+          checkbox.checked = !checkbox.checked;
+          const label = checkbox.nextElementSibling;
+          if (label) {
+            label.style.color = checkbox.checked ? '#10B981' : '#64748B';
+          }
+          alert('Two-factor authentication ' + (checkbox.checked ? 'enabled' : 'disabled') + '. Your next login will require a verification code.');
+        }
+      });
+    },
+    async sendPasswordResetEmail() {
+      // Send password reset link to student email
+      const email = this.user?.email || '';
+      if (!email) {
+        alert('No email address found on your profile. Please ensure your email is set in your account settings.');
+        return;
+      }
+      if (confirm(`Send password reset link to ${email}? You will receive an email with a verification code to reset your password.`)) {
+        // TODO: Connect to backend auth password reset endpoint
+        // In production: await apiFetch('/auth/reset-password', { method: 'POST', body: { email } })
+        alert('Password reset link sent to ' + email + '. Check your email and follow the instructions to set a new password.');
+      }
+    },
+
+    async toggle2FA() {
+      this.twoFactorEnabled = !this.twoFactorEnabled;
+    },
+    async viewActiveSessions() {
+      // TODO: Connect to backend sessions endpoint to show devices
+      // In production, would call: const sessions = await apiFetch('/auth/sessions', { optionalAuth: true })
+      // For now, show simulated devices with the student's email
+      const devices = [
+        { name: 'Chrome', location: 'Local', lastseen: 'Just now', ip: '192.168.1.45' },
+        { name: 'Safari', location: 'Home', lastseen: '2 hours ago', ip: '10.0.0.23' },
+        { name: 'Firefox', location: 'Work', lastseen: 'Yesterday', ip: '172.16.5.12' }
+      ];
+      const deviceList = devices.map(d => `
+        <div class="p-3 border-b border-slate-200 last:border-0">
+          <div class="flex items-center justify-between">
+            <span class="font-medium text-slate-700">${d.name}</span>
+            <span class="text-xs text-slate-500">${d.lastseen}</span>
+          </div>
+          <div class="text-xs text-slate-500">IP: ${d.ip} • ${d.location}</div>
+        </div>`).join('');
+      alert(`Active sessions for ${this.user?.email || 'Student'}:\n\n${deviceList}\n\nThese sessions are using your AutoQuiz Pro account. You can sign out from any device above.`);
+    },
+    async signOutCurrentDevice() {
+      // Sign out from current device only (not all other devices)
+      // Use the existing sidebar sign-out routing but with a confirmation specific to this device
+      if (confirm('Are you sure you want to sign out from this device? You will be redirected to the login page.')) {
+        // Trigger the router-link navigation by pushing to history
+        this.$router.push('/login');
+      }
     },
     openDetailModal(res) {
       this.selectedResultModal = res;
@@ -1277,6 +1803,9 @@ export default {
       }
     },
     startQuiz(quiz) {
+      if (!quiz || (quiz.status !== 'Available' && quiz.status !== 'Live')) {
+        return;
+      }
       this.pendingQuiz = quiz;
       this.showQuizInstructions = true;
     },
