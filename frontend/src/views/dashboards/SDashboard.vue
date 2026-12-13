@@ -104,6 +104,7 @@
           </div>
         </div>
         <div class="flex items-center gap-3">
+          <NightModeToggle compact />
           <button @click="currentTab = 'notifications'" class="relative p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors">
             <span>🔔</span>
             <span v-if="unreadCount > 0" class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
@@ -792,6 +793,7 @@
 <script>
 import ResultDetailModal from '../../components/ResultDetailModal.vue';
 import AQBrandMark from '../../components/AQBrandMark.vue';
+import NightModeToggle from '../../components/NightModeToggle.vue';
 import KpiSparkCard from '../../components/charts/KpiSparkCard.vue';
 import BarChart from '../../components/charts/BarChart.vue';
 import LineAreaChart from '../../components/charts/LineAreaChart.vue';
@@ -804,6 +806,7 @@ export default {
   components: {
     ResultDetailModal,
     AQBrandMark,
+    NightModeToggle,
     KpiSparkCard,
     BarChart,
     LineAreaChart,
@@ -1339,6 +1342,7 @@ export default {
       try {
         const res = await apiFetch('/submissions', {
           method: 'POST',
+          optionalAuth: true,
           body: JSON.stringify({
             assessmentId: quizSnapshot.id,
             assessmentTitle: quizSnapshot.title,
@@ -1452,9 +1456,9 @@ export default {
     // Hydrate real assessments, notifications, and submissions from Supabase via backend API
     try {
       const [asmRes, notifRes, subRes] = await Promise.all([
-        apiFetch('/assessments?status=Live,Published,Scheduled'),
-        apiFetch('/notifications'),
-        apiFetch('/submissions')
+        apiFetch('/assessments?status=Live,Published,Scheduled', { optionalAuth: true }),
+        apiFetch('/notifications', { optionalAuth: true }),
+        apiFetch('/submissions', { optionalAuth: true })
       ]);
 
       if (Array.isArray(asmRes?.assessments) && asmRes.assessments.length > 0) {

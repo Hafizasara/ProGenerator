@@ -4,7 +4,9 @@
     <section class="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28 bg-gradient-to-b from-indigo-50/50 via-transparent to-transparent">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs sm:text-sm font-semibold mb-6 shadow-sm">
-          <span>🏛️</span> Punjab Tianjin University of Technology (PTUT)
+          <img v-if="universityLogoUrl" :src="universityLogoUrl" alt="University Logo" class="w-5 h-5 rounded-md bg-white object-contain p-0.5" />
+          <span v-else>🏛️</span>
+          <span>{{ universityBrandName }}</span>
         </div>
         <h1 class="text-4xl sm:text-6xl font-extrabold text-slate-900 tracking-tight leading-none mb-6">
           Intelligent Quiz Generation & Assessment <br class="hidden sm:inline" />
@@ -20,6 +22,23 @@
           <a href="#portals" class="px-8 py-4 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold rounded-xl shadow-sm transition-all">
             Explore Portals
           </a>
+          <button
+            type="button"
+            @click="handleToggleNightMode"
+            :aria-pressed="nightMode"
+            class="px-6 py-4 rounded-xl border font-semibold shadow-sm transition-all inline-flex items-center gap-2.5 cursor-pointer"
+            :class="nightMode
+              ? 'bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-600'
+              : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'"
+          >
+            <svg v-if="nightMode" class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg v-else class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <span>{{ nightMode ? 'Day Mode' : 'Night Mode' }}</span>
+          </button>
         </div>
       </div>
     </section>
@@ -283,9 +302,26 @@
 </template>
 
 <script>
+import { isNightMode, toggleNightMode } from '../lib/theme.js';
+import { universityLogoUrl, universityBrandName } from '../lib/branding.js';
+
 export default {
   name: 'HomeView',
+  computed: {
+    nightMode() {
+      return isNightMode.value;
+    },
+    universityLogoUrl() {
+      return universityLogoUrl.value;
+    },
+    universityBrandName() {
+      return universityBrandName.value;
+    }
+  },
   methods: {
+    handleToggleNightMode() {
+      toggleNightMode();
+    },
     handleLogin(role) {
       if (role === 'Teacher') {
         this.$router.push('/tdashboard');

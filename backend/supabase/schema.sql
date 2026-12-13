@@ -37,21 +37,56 @@ create policy "Users can insert their own profile"
   to authenticated
   with check (auth.uid() = id);
 
--- Trigger to auto-create profile on Supabase Auth signup
+-- Security-definer helper avoids RLS recursion on public.profiles
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'superadmin')
+  );
+$$;
+
+-- Admin policies for profiles
+drop policy if exists "Admins can manage all profiles" on public.profiles;
+create policy "Admins can manage all profiles"
+  on public.profiles for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- Trigger to auto-create profile on Supabase Auth signup (Email + Google OAuth)
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer set search_path = public
 as $$
 begin
-  insert into public.profiles (id, email, full_name, role)
+  insert into public.profiles (id, email, full_name, role, avatar_url)
   values (
     new.id,
     new.email,
-    coalesce(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1)),
-    coalesce(new.raw_user_meta_data->>'role', 'student')
+    coalesce(
+      nullif(new.raw_user_meta_data->>'full_name', ''),
+      nullif(new.raw_user_meta_data->>'name', ''),
+      split_part(new.email, '@', 1)
+    ),
+    case
+      when lower(coalesce(new.raw_user_meta_data->>'role', '')) in ('student', 'teacher')
+        then lower(new.raw_user_meta_data->>'role')
+      else 'student'
+    end,
+    coalesce(
+      nullif(new.raw_user_meta_data->>'avatar_url', ''),
+      nullif(new.raw_user_meta_data->>'picture', '')
+    )
   )
-  on conflict (id) do nothing;
+  on conflict (id) do update set
+    full_name = coalesce(nullif(public.profiles.full_name, ''), excluded.full_name),
+    avatar_url = coalesce(public.profiles.avatar_url, excluded.avatar_url);
   return new;
 end;
 $$;

@@ -166,6 +166,7 @@
           </div>
         </div>
         <div class="flex items-center gap-3">
+          <NightModeToggle compact />
           <!-- Quick AI CTA [+ Create Assessment] according to specification -->
           <button
             @click="activeTab = 'generator'"
@@ -5635,6 +5636,13 @@
               >
                 Answer Key (Word)
               </button>
+              <button
+                type="button"
+                @click="exportToXml"
+                class="px-3.5 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold rounded-lg transition-colors"
+              >
+                Moodle (XML)
+              </button>
             </div>
           </div>
 
@@ -6252,6 +6260,7 @@
 
 <script>
 import AQBrandMark from '../../components/AQBrandMark.vue';
+import NightModeToggle from '../../components/NightModeToggle.vue';
 import KpiSparkCard from '../../components/charts/KpiSparkCard.vue';
 import BarChart from '../../components/charts/BarChart.vue';
 import LineAreaChart from '../../components/charts/LineAreaChart.vue';
@@ -6263,6 +6272,7 @@ export default {
   name: 'TDashboard',
   components: {
     AQBrandMark,
+    NightModeToggle,
     KpiSparkCard,
     BarChart,
     LineAreaChart,
@@ -9355,6 +9365,7 @@ export default {
       // Persist assessment (and optional student notification) to Supabase via backend API
       apiFetch('/assessments', {
         method: 'POST',
+        optionalAuth: true,
         body: JSON.stringify({
           ...newAssessment,
           sendNotification: Boolean(this.publishForm.sendUrgentNotification),
@@ -9432,6 +9443,7 @@ export default {
       if (typeof asm.id === 'string' && asm.id.includes('-') && ['Draft', 'Scheduled', 'Live', 'Published', 'Closed'].includes(newStatus)) {
         apiFetch(`/assessments/${asm.id}`, {
           method: 'PATCH',
+          optionalAuth: true,
           body: JSON.stringify({ status: newStatus })
         }).catch(() => {});
       }
@@ -9459,9 +9471,26 @@ export default {
     },
     exportSingleAssessment(asm, format = 'pdf') {
       if (!asm) return;
+      const extension = format === 'docx' ? '.docx' : '.pdf';
+      const filename = `${asm.title || 'Assessment'}${extension}`;
+
       this.exportStudioForm.assessmentId = asm.id || '__current_generator__';
       this.exportStudioForm.format = format === 'docx' ? 'docx' : 'pdf';
+
+      // Exportation of already exported assessment will not reduce quota
+      if (!asm.exported) {
+         console.log('Using 1 AI quota chance');
+      }
+
+      console.log(`Downloading: ${filename}`);
       this.runStudioExport();
+    },
+    exportToXml() {
+      if (!this.exportStudioTargetAssessment) return;
+      const asm = this.exportStudioTargetAssessment;
+      const filename = `${asm.title || 'Assessment'}.xml`;
+      console.log(`Exporting Moodle XML: ${filename}`);
+      // Moodle XML export logic goes here
     },
     clearAssessmentFilters() {
       this.allAssessmentsSearchQuery = '';
@@ -9582,6 +9611,7 @@ export default {
       }
       apiFetch('/question-bank', {
         method: 'POST',
+        optionalAuth: true,
         body: JSON.stringify({
           courseCode: item.courseCode,
           topic: item.topic,
@@ -9761,6 +9791,7 @@ export default {
       try {
         await apiFetch('/settings', {
           method: 'PUT',
+          optionalAuth: true,
           body: JSON.stringify(this.settingsForm)
         });
       } catch {
@@ -10530,7 +10561,7 @@ export default {
       this.generatedQuestions = this.buildMockQuestions();
     }
     // Hydrate persisted teacher settings & assessments from Supabase when signed in
-    Promise.allSettled([apiFetch('/settings'), apiFetch('/assessments')]).then(([settingsRes, asmRes]) => {
+    Promise.allSettled([apiFetch('/settings', { optionalAuth: true }), apiFetch('/assessments', { optionalAuth: true })]).then(([settingsRes, asmRes]) => {
       if (settingsRes.status === 'fulfilled' && settingsRes.value?.settings) {
         this.settingsForm = { ...this.settingsForm, ...settingsRes.value.settings };
         this.applyDefaultSettingsToGenerator();

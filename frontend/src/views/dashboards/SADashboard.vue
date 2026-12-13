@@ -81,6 +81,7 @@
           </div>
         </div>
         <div class="flex items-center gap-3">
+          <NightModeToggle compact />
           <span class="px-3 py-1 bg-red-50 text-red-700 text-xs font-semibold rounded-full border border-red-200/60">
             Root Authority: PTUT Master Controller
           </span>
@@ -263,6 +264,7 @@
 
 <script>
 import AQBrandMark from '../../components/AQBrandMark.vue';
+import NightModeToggle from '../../components/NightModeToggle.vue';
 import KpiSparkCard from '../../components/charts/KpiSparkCard.vue';
 import BarChart from '../../components/charts/BarChart.vue';
 import LineAreaChart from '../../components/charts/LineAreaChart.vue';
@@ -273,6 +275,7 @@ export default {
   name: 'SADashboard',
   components: {
     AQBrandMark,
+    NightModeToggle,
     KpiSparkCard,
     BarChart,
     LineAreaChart,

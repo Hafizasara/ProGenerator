@@ -6,6 +6,8 @@ import PricingView from '../views/PricingView.vue';
 import ContactView from '../views/ContactView.vue';
 import LoginView from '../views/LoginView.vue';
 import SignupView from '../views/SignupView.vue';
+import FacultySignInView from '../views/FacultySignInView.vue';
+import AuthCallbackView from '../views/AuthCallbackView.vue';
 
 // Dashboard Views
 import SDashboard from '../views/dashboards/SDashboard.vue';
@@ -21,6 +23,8 @@ const routes = [
   { path: '/contact', name: 'Contact', component: ContactView },
   { path: '/login', name: 'Login', component: LoginView },
   { path: '/signup', name: 'Signup', component: SignupView },
+  { path: '/faculty-signin', name: 'FacultySignIn', component: FacultySignInView },
+  { path: '/auth/callback', name: 'AuthCallback', component: AuthCallbackView },
 
   // Updated Dashboard Routes
   { path: '/sdashboard', name: 'SDashboard', component: SDashboard },

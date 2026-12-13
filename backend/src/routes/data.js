@@ -276,6 +276,52 @@ router.post('/submissions', requireAuth, async (req, res) => {
   }
 });
 
+router.get('/submissions/:id/results', requireAuth, async (req, res) => {
+  try {
+    const { data, error } = await req.supabase
+      .from('submissions')
+      .select('*')
+      .eq('id', req.params.id)
+      .eq('student_id', req.user.id)
+      .maybeSingle();
+
+    if (error) return res.status(400).json({ success: false, error: error.message });
+    if (!data) return res.status(404).json({ success: false, error: 'Submission not found' });
+
+    // Build detailed result with question breakdown
+    const submission = data;
+    const questions = submission.metadata?.questions || [];
+
+    const result = {
+      submission: {
+        id: submission.id,
+        assessment_id: submission.assessment_id,
+        assessment_title: submission.assessment_title,
+        course_code: submission.course_code,
+        submitted_at: submission.submitted_at,
+        score: submission.score,
+        total_marks: submission.total_marks,
+        percentage: submission.percentage,
+        status: submission.status,
+        graded_at: submission.graded_at
+      },
+      gradingBreakdown: questions.map((q, idx) => ({
+        item: `Question ${idx + 1}`,
+        marks: `${submission.answers?.[q.id] !== undefined ? '1' : '0'} / ${q.points || 1}`,
+        studentAnswer: q.options?.[submission.answers?.[q.id]] || submission.answers?.[q.id] || '—',
+        correctAnswer: q.correctAnswer || q.correct_answer || '—',
+        isCorrect: q.options?.[submission.answers?.[q.id]] === q.correctAnswer || submission.answers?.[q.id] === q.correctAnswer
+      })),
+      teacher: 'AI Auto-Grader',
+      feedback: submission.percentage !== null ? 'AI-generated evaluation completed.' : 'Pending review'
+    };
+
+    return res.json({ success: true, result });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // ---------------------------------------------------------------------------
 // QUESTION BANK
 // ---------------------------------------------------------------------------
@@ -412,14 +458,12 @@ router.post('/contact', async (req, res) => {
     if (!name || !email || !message) {
       return res.status(400).json({ success: false, error: 'Name, email, and message are required.' });
     }
-    const { data, error } = await req.supabase
+    const { error } = await req.supabase
       .from('contact_inquiries')
-      .insert({ name: String(name).trim(), email: String(email).trim(), message: String(message).trim() })
-      .select()
-      .single();
+      .insert({ name: String(name).trim(), email: String(email).trim(), message: String(message).trim() });
 
     if (error) return res.status(400).json({ success: false, error: error.message });
-    return res.status(201).json({ success: true, inquiry: data });
+    return res.status(201).json({ success: true });
   } catch (err) {
     return res.status(500).json({ success: false, error: err.message });
   }

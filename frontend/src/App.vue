@@ -9,7 +9,10 @@
             <AQBrandMark variant="dark" size="md" />
             <div>
               <span class="text-lg font-extrabold tracking-tight text-slate-900">AutoQuiz <span class="text-[#4F46E5]">Pro</span></span>
-              <span class="hidden sm:inline-block ml-2 text-xs font-semibold px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-full border border-indigo-200/60">PTUT</span>
+              <span class="hidden sm:inline-flex items-center gap-1.5 ml-2 text-xs font-semibold px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-full border border-indigo-200/60">
+                <img v-if="universityLogoUrl" :src="universityLogoUrl" alt="University Logo" class="w-3.5 h-3.5 rounded-sm bg-white object-contain" />
+                <span>{{ universityShortName }}</span>
+              </span>
             </div>
           </router-link>
 
@@ -75,8 +78,9 @@
             </div>
           </nav>
 
-          <!-- Right Side Authentication Buttons (8px radius, standard 38px height) -->
+          <!-- Right Side Authentication Buttons + Night Mode Toggle -->
           <div class="hidden md:flex items-center gap-3">
+            <NightModeToggle />
             <template v-if="currentUser">
               <router-link
                 :to="dashboardRoute"
@@ -109,7 +113,8 @@
           </div>
 
           <!-- Mobile Menu Toggle Button -->
-          <div class="flex items-center gap-3 md:hidden">
+          <div class="flex items-center gap-2 md:hidden">
+            <NightModeToggle compact iconOnly />
             <button
               @click="mobileMenuOpen = !mobileMenuOpen"
               class="p-2 rounded-lg text-slate-600 hover:bg-slate-100"
@@ -208,8 +213,10 @@
               Intelligent quiz generation and automated grading platform engineered exclusively for the Punjab Tianjin University of Technology (PTUT).
             </p>
             <div class="pt-2">
-              <span class="inline-block text-xs font-semibold px-3 py-1 bg-slate-800 text-slate-300 rounded-full border border-slate-700">
-                🏛️ PTUT Official Academic Tool
+              <span class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 bg-slate-800 text-slate-300 rounded-full border border-slate-700">
+                <img v-if="universityLogoUrl" :src="universityLogoUrl" alt="University Logo" class="w-4 h-4 rounded-sm bg-white object-contain p-0.5" />
+                <span v-else>🏛️</span>
+                <span>{{ universityBrandName ? `${universityBrandName} Official Tool` : 'PTUT Official Academic Tool' }}</span>
               </span>
             </div>
           </div>
@@ -269,13 +276,17 @@
 <script>
 import AQBrandMark from './components/AQBrandMark.vue';
 import ErrorBoundary from './components/ErrorBoundary.vue';
+import NightModeToggle from './components/NightModeToggle.vue';
 import { supabase, getCurrentUserProfile } from './lib/supabase.js';
+import { isNightMode } from './lib/theme.js';
+import { universityLogoUrl, universityBrandName } from './lib/branding.js';
 
 export default {
   name: 'App',
   components: {
     AQBrandMark,
-    ErrorBoundary
+    ErrorBoundary,
+    NightModeToggle
   },
   data() {
     return {
@@ -284,6 +295,20 @@ export default {
     };
   },
   computed: {
+    isNightMode() {
+      return isNightMode.value;
+    },
+    universityLogoUrl() {
+      return universityLogoUrl.value;
+    },
+    universityBrandName() {
+      return universityBrandName.value;
+    },
+    universityShortName() {
+      const n = this.universityBrandName || 'PTUT';
+      const paren = n.match(/\(([^)]+)\)/);
+      return paren ? paren[1] : (n.length <= 16 ? n : 'PTUT');
+    },
     isDashboard() {
       const path = this.$route.path;
       return path.includes('dashboard') || path.includes('sdashboard') || path.includes('tdashboard') || path.includes('adashboard') || path.includes('superadmindashboard');
@@ -302,6 +327,11 @@ export default {
     },
     async handleSignOut() {
       await supabase.auth.signOut();
+      try {
+        localStorage.removeItem('autoquiz_faculty_session');
+      } catch {
+        // Ignore storage errors
+      }
       this.currentUser = null;
       this.$router.push('/login');
     }

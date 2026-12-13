@@ -1,0 +1,55 @@
+{
+  "97EPKJSH": {
+    "email": "itsredrosie00@gmail.com",
+    "fullName": "Sara",
+    "department": "Computer Science",
+    "role": "teacher",
+    "facultyId": "TCH-CS-583",
+    "assignedCourses": [
+      "CS-401"
+    ],
+    "expiresAt": "2026-12-11T06:36:09.463Z",
+    "used": false,
+    "createdAt": "2026-12-11T05:36:09.478Z"
+  },
+  "GYP2EHCV": {
+    "email": "itsredrosie00@gmail.com",
+    "fullName": "Sara",
+    "department": "Computer Science",
+    "role": "teacher",
+    "facultyId": "TCH-CS-574",
+    "assignedCourses": [
+      "CS-401"
+    ],
+    "expiresAt": "2026-12-11T06:37:33.614Z",
+    "used": false,
+    "createdAt": "2026-12-11T05:37:33.619Z"
+  },
+  "95ZFXZZT": {
+    "email": "itsredrosie00@gmail.com",
+    "fullName": "Rosie",
+    "department": "Software Engineering",
+    "role": "teacher",
+    "facultyId": "TCH-SE-296",
+    "assignedCourses": [
+      "SE-302"
+    ],
+    "expiresAt": "2026-12-12T10:05:39.558Z",
+    "used": false,
+    "createdAt": "2026-12-12T05:05:39.560Z"
+  },
+  "Y9BDK7FT": {
+    "email": "itsredrosie00@gmail.com",
+    "fullName": "Rosie",
+    "department": "Software Engineering",
+    "role": "teacher",
+    "facultyId": "TCH-SE-316",
+    "assignedCourses": [
+      "SE-302"
+    ],
+    "expiresAt": "2026-12-12T10:05:44.137Z",
+    "used": true,
+    "createdAt": "2026-12-12T05:05:44.140Z",
+    "usedAt": "2026-12-12T05:07:03.471Z"
+  }
+}

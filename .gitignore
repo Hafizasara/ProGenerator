@@ -1,6 +1,36 @@
-﻿node_modules/
-dist/
+# Dependencies (frontend & backend)
+node_modules/
+
+# Environment variables & API secrets (CRITICAL - never push keys!)
 .env
 .env.local
-.DS_Store
+.env.*.local
+backend/.env
+frontend/.env
+
+# Production build & cache folders
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# Logs & runtime files
+logs/
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor & OS files (Windows / VS Code)
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary uploads / generated test exports
+uploads/
+tmp/
+*.tmp

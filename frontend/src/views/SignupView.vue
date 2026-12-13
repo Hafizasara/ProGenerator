@@ -43,10 +43,27 @@
           <input type="password" v-model="form.password" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 outline-none text-sm" placeholder="••••••••" />
         </div>
 
-        <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md transition-colors">
-          Submit Registration Request
+        <button
+          type="submit"
+          :disabled="loading"
+          class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-bold rounded-xl shadow-md transition-colors"
+        >
+          {{ loading ? 'Submitting...' : 'Submit Registration Request' }}
         </button>
       </form>
+
+      <div class="relative flex py-2 items-center">
+        <div class="flex-grow border-t border-slate-200"></div>
+        <span class="flex-shrink mx-4 text-xs text-slate-400 uppercase font-semibold">or</span>
+        <div class="flex-grow border-t border-slate-200"></div>
+      </div>
+
+      <GoogleAuthButton
+        :intended-role="form.role"
+        action="up"
+        :disabled="loading"
+        @error="errorMessage = $event"
+      />
 
       <p class="text-center text-sm text-slate-600 pt-2 border-t border-slate-100">
         Already have an account?
@@ -57,10 +74,14 @@
 </template>
 
 <script>
-import { supabase } from '../lib/supabase.js';
+import GoogleAuthButton from '../components/GoogleAuthButton.vue';
+import { supabase, getDashboardPathForRole } from '../lib/supabase.js';
 
 export default {
   name: 'SignupView',
+  components: {
+    GoogleAuthButton
+  },
   data() {
     return {
       form: {
@@ -84,6 +105,7 @@ export default {
           email: this.form.email.trim(),
           password: this.form.password,
           options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback?role=${encodeURIComponent(this.form.role)}`,
             data: {
               full_name: this.form.name.trim(),
               role: this.form.role
@@ -96,7 +118,7 @@ export default {
         }
         if (data.session) {
           this.successMessage = 'Account created! Redirecting to your portal...';
-          const target = this.form.role === 'teacher' ? '/tdashboard' : '/sdashboard';
+          const target = getDashboardPathForRole(this.form.role);
           setTimeout(() => this.$router.push(target), 800);
         } else {
           this.successMessage = `Account created for ${this.form.email}. Please check your email to verify your account, then sign in.`;

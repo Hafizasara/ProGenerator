@@ -117,3 +117,24 @@ Shared components adapt dynamically via role permissions while retaining identic
 - **Students (Emerald Accent `#10B981`)**: Focuses on clean assessment taking, instant AI feedback explanations, radial progress rings, personal growth line graphs.
 - **Teachers / Faculty (Indigo Accent `#4F46E5`)**: Centers on split-screen AI Assessment Generator (source document upload on left, live editable quiz preview on right) and item-analysis bar charts.
 - **University Admins (Amber Accent `#F59E0B`)**: Emphasizes institutional data tables, department quota controls, role-based access governance, and multi-cohort comparative analytics.
+
+---
+
+## Supabase Schema & RLS Verification Notes
+- All 16 tables in `backend/supabase/schema.sql` use Row-Level Security (RLS) and restrictive PostgreSQL role `GRANT`s:
+  - `anon` (`SUPABASE_ANON_KEY`) only has `SELECT` on `courses`, `departments`, `programs` (and `INSERT` on `contact_inquiries`).
+  - The other 13 tables (`profiles`, `enrollments`, `assessments`, `submissions`, `question_bank`, `notifications`, `teacher_settings`, `course_daily_quotas`, `contact_inquiries` SELECT, `faculty_invitations`, `course_materials`, `export_history`, `audit_logs`) only grant `SELECT` to `authenticated`.
+- **Do NOT use `supabase.from(table).select('*', { count: 'exact', head: true })` with `SUPABASE_ANON_KEY` to check whether tables exist.** PostgREST returns HTTP `401` (`42501 permission denied`) with an empty body on `HEAD` requests, which `supabase-js` surfaces as `{ message: '' }`. A missing table returns HTTP `404` (`PGRST205`).
+- To verify all 16 Supabase tables accurately, run:
+  ```bash
+  npm --prefix backend run verify:supabase
+  ```
+
+---
+
+## Process & Server Restart Rules (CRITICAL)
+- **NEVER run `Get-Process -Name node | Stop-Process`, `taskkill /IM node.exe`, or kill all `node` processes.** The local LLM gateway (`localhost:3001`, FreeLLMAPI) runs on `node.exe`; killing all `node` processes kills your own API connection (`ECONNREFUSED`).
+- To restart only the ProGenerator backend (port `5000`) or frontend (port `5173`), stop **only** the PID bound to that specific port:
+  ```powershell
+  Get-NetTCPConnection -LocalPort 5000 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+  ```

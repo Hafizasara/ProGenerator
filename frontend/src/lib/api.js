@@ -11,12 +11,17 @@ function buildUrl(path) {
 }
 
 export async function apiFetch(path, options = {}) {
+  const { optionalAuth = false, ...fetchOptions } = options;
   const { data } = await supabase.auth.getSession();
   const token = data?.session?.access_token;
 
+  if (optionalAuth && !token) {
+    return { success: false, skipped: true };
+  }
+
   const headers = {
     'Content-Type': 'application/json',
-    ...(options.headers || {})
+    ...(fetchOptions.headers || {})
   };
 
   if (token) {
@@ -24,7 +29,7 @@ export async function apiFetch(path, options = {}) {
   }
 
   const res = await fetch(buildUrl(path), {
-    ...options,
+    ...fetchOptions,
     headers
   });
 
