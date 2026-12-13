@@ -73,6 +73,15 @@
           <span>👤</span>
           <span class="truncate">Profile & Account</span>
         </button>
+
+        <button
+          @click="currentTab = 'courses'"
+          :class="currentTab === 'courses' ? 'bg-emerald-500/10 text-emerald-400 font-semibold border-l-2 border-emerald-500' : 'text-slate-400 hover:text-white hover:bg-slate-800/60 font-medium'"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm transition-colors text-left"
+        >
+          <span>📚</span>
+          <span class="truncate">Courses & Modules</span>
+        </button>
       </nav>
 
       <!-- Sidebar Footer (Profile Info & Logout) -->
@@ -913,7 +922,7 @@
     </main>
 
     <!-- LIVE QUIZ RUNNER (v-if="activeQuiz") -->
-    <div v-if="activeQuiz" class="flex-1 min-h-screen bg-slate-900 text-slate-100 p-8 flex flex-col justify-between">
+    <div v-if="activeQuiz" class="quiz-container flex-1 min-h-screen bg-slate-900 text-slate-100 p-8 flex flex-col justify-between">
       <header class="flex items-center justify-between bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-md">
         <div>
           <span class="px-2.5 py-1 bg-teal-500/20 text-teal-400 font-mono font-bold text-xs rounded-lg">
@@ -928,31 +937,54 @@
           <button @click="exitQuiz" class="px-3 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 font-semibold text-xs rounded-xl transition-colors">
             Exit
           </button>
+          <!-- Focus/Fullscreen Warning -->
+          <div v-if="showFocusWarning" class="px-3 py-2 bg-red-500/20 text-red-300 font-medium text-xs rounded-xl border border-red-400/50 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path class="stroke-red-400" stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 6v2m-6-3h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v4a2 2 0 002 2zM7 7h6a2 2 0 012 2v4a2 2 0 01-2 2H7a2 2 0 01-2-2v-4a2 2 0 012-2z"/>
+            </svg>
+            <span>Assessment detected outside focus window</span>
+          </div>
         </div>
       </header>
 
       <!-- Active Question -->
-      <div class="max-w-3xl w-full mx-auto my-8 bg-slate-800 border border-slate-700 rounded-3xl p-8 shadow-xl space-y-6">
+      <div class="max-w-3xl w-full mx-auto my-8 bg-slate-800 border border-slate-700 rounded-3xl p-8 shadow-xl space-y-6 select-none">
         <div class="flex items-center justify-between text-xs text-slate-400 border-b border-slate-700 pb-4">
           <span>Question {{ currentQuestionIndex + 1 }} of {{ activeQuestions.length }}</span>
-          <span>Marks: 1.0</span>
+          <span>Marks: {{ activeQuestions[currentQuestionIndex].points }}</span>
         </div>
-        <h3 class="text-lg font-bold text-white leading-relaxed">
+        <h3 class="text-lg font-bold text-white leading-relaxed select-none">
           {{ activeQuestions[currentQuestionIndex].text }}
         </h3>
-        <div class="space-y-3 pt-2">
+        <div v-if="activeQuestions[currentQuestionIndex].type === 'mcq'" class="space-y-3 pt-2">
           <button
             v-for="(opt, optIdx) in activeQuestions[currentQuestionIndex].options"
             :key="optIdx"
             @click="selectOption(optIdx)"
             :class="studentAnswers[currentQuestionIndex] === optIdx ? 'bg-teal-500/20 border-teal-500 text-white font-semibold' : 'bg-slate-900/60 border-slate-700 text-slate-300 hover:bg-slate-700/50'"
-            class="w-full text-left p-4 rounded-2xl border text-sm transition-all flex items-center gap-3"
+            class="w-full text-left p-4 rounded-2xl border text-sm transition-all flex items-center gap-3 select-none"
           >
             <span class="w-7 h-7 rounded-lg border border-slate-600 flex items-center justify-center font-bold text-xs">
               {{ String.fromCharCode(65 + optIdx) }}
             </span>
             <span>{{ opt }}</span>
           </button>
+        </div>
+        <div v-else-if="activeQuestions[currentQuestionIndex].type === 'short'" class="space-y-3 pt-2">
+          <textarea
+            v-model="studentAnswers[currentQuestionIndex]"
+            class="w-full bg-slate-900/50 border border-slate-600 rounded-xl p-3 text-slate-100 focus:bg-slate-800 focus:border-emerald-500 focus:outline-none transition-colors min-h-[80px] resize-y select-text"
+            placeholder="Type your answer here..."
+            @input="localStorage.setItem('autoquiz_student_answers', JSON.stringify(studentAnswers))"
+          ></textarea>
+        </div>
+        <div v-else-if="activeQuestions[currentQuestionIndex].type === 'coding'" class="space-y-3 pt-2">
+          <textarea
+            v-model="studentAnswers[currentQuestionIndex]"
+            class="w-full bg-slate-900/50 border border-slate-600 rounded-xl p-3 text-slate-100 text-sm font-mono focus:bg-slate-800 focus:border-emerald-500 focus:outline-none transition-colors min-h-[200px] resize-y select-text"
+            placeholder="Write your code here..."
+            @input="localStorage.setItem('autoquiz_student_answers', JSON.stringify(studentAnswers))"
+          ></textarea>
         </div>
       </div>
 
@@ -1161,6 +1193,9 @@ export default {
       activeQuiz: null,
       showQuizInstructions: false,
       pendingQuiz: null,
+      proctorWarnings: 0,
+      showProctorWarningModal: false,
+      lastProctorWarningReason: '',
       currentQuestionIndex: 0,
       quizSecondsLeft: 600,
       timerInterval: null,
@@ -1584,6 +1619,7 @@ export default {
         case 'results': return 'Result & Grades';
         case 'notifications': return 'Notifications & Announcements';
         case 'profile': return 'Student Profile & Academic Record';
+        case 'courses': return 'Course & Module Learning';
         default: return 'Student Portal';
       }
     },
@@ -1775,14 +1811,9 @@ export default {
         { name: 'Safari', location: 'Home', lastseen: '2 hours ago', ip: '10.0.0.23' },
         { name: 'Firefox', location: 'Work', lastseen: 'Yesterday', ip: '172.16.5.12' }
       ];
-      const deviceList = devices.map(d => `
-        <div class="p-3 border-b border-slate-200 last:border-0">
-          <div class="flex items-center justify-between">
-            <span class="font-medium text-slate-700">${d.name}</span>
-            <span class="text-xs text-slate-500">${d.lastseen}</span>
-          </div>
-          <div class="text-xs text-slate-500">IP: ${d.ip} • ${d.location}</div>
-        </div>`).join('');
+      const deviceList = devices
+        .map(d => `• ${d.name} (${d.lastseen}) — IP: ${d.ip} • ${d.location}`)
+        .join('\n');
       alert(`Active sessions for ${this.user?.email || 'Student'}:\n\n${deviceList}\n\nThese sessions are using your AutoQuiz Pro account. You can sign out from any device above.`);
     },
     async signOutCurrentDevice() {
@@ -1815,29 +1846,143 @@ export default {
         this.activeQuestions = this.activeQuiz.questions.map((q, idx) => ({
           id: q.id || idx + 1,
           text: q.text || q.question || '',
-          options: Array.isArray(q.options) && q.options.length > 0 ? q.options : ['True', 'False'],
-          correctAnswer: q.correctAnswer ?? q.correct_answer ?? '',
           type: q.type || 'mcq',
-          points: Number(q.points) || 1
+          points: Number(q.points) || 1,
+          // Normalize question types: mcq, short, coding
+          // For mcq: options array; for short/coding: no options, use answer field
+          options: q.type === 'mcq' && Array.isArray(q.options) && q.options.length > 0 ? q.options : undefined,
+          correctAnswer: q.correctAnswer ?? q.correct_answer ?? '',
+          answer: q.type === 'short' || q.type === 'coding' ? (q.correct_answer || '') : undefined
         }));
       }
       this.showQuizInstructions = false;
       this.pendingQuiz = null;
+      this.proctorWarnings = 0;
+      this.showProctorWarningModal = false;
+      this.startProctorListeners();
       this.currentQuestionIndex = 0;
+      // Load saved answers from localStorage to preserve progress on reconnect
+      const savedAnswers = JSON.parse(localStorage.getItem('autoquiz_student_answers') || '{}');
+      if (typeof savedAnswers === 'object') {
+        this.studentAnswers = { ...savedAnswers };
+      } else {
+        this.studentAnswers = {};
+      }
       this.quizSecondsLeft = (this.activeQuiz.durationMinutes || 30) * 60;
-      this.studentAnswers = {};
       this.startTimer();
+      // Add listeners for violations and focus
+      document.addEventListener('visibilitychange', this.handleVisibilityChange);
+      window.addEventListener('blur', this.handleBlur);
+      document.addEventListener('contextmenu', this.handleContextMenu);
+      document.addEventListener('keydown', this.handleKeyDown);
+      // Force fullscreen
+      if (typeof this.requestFullscreen === 'function') this.requestFullscreen();
+    },
+    handleContextMenu(e) {
+      e.preventDefault();
+      alert('Right-click is disabled during the assessment.');
+    },
+    handleKeyDown(e) {
+      // Disable print, devtools shortcuts
+      if (
+        (e.ctrlKey && (e.key === 'p' || e.key === 'c' || e.key === 'v' || e.key === 'x')) ||
+        e.key === 'F12' ||
+        (e.ctrlKey && e.shiftKey && e.key === 'I')
+      ) {
+        e.preventDefault();
+        this.logViolation(`Shortcut attempt: ${e.key}`);
+        alert('This shortcut is disabled.');
+      }
+    },
+    handleBlur() {
+      this.logViolation('Window blur');
+      this.showFocusWarning = true;
+    },
+    logViolation(type) {
+      this.proctorWarnings++;
+      const violation = {
+        type,
+        timestamp: new Date().toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })
+      };
+      this.violationLogs.push(violation);
+      if (this.proctorWarnings >= 3) {
+        alert('You have reached the maximum number of warnings. Your assessment will be auto-submitted.');
+        this.submitQuiz();
+      } else {
+        alert(`Violation detected: ${type}. Warning ${this.proctorWarnings}/3.`);
+      }
     },
     cancelQuizStart() {
       this.showQuizInstructions = false;
       this.pendingQuiz = null;
+      this.proctorWarnings = 0;
+      this.showProctorWarningModal = false;
+      this.startProctorListeners();
+    },
+    beforeUnmount() {
+      // Clean up event listeners and intervals
+      if (this.timerInterval) {
+        clearInterval(this.timerInterval);
+        this.timerInterval = null;
+      }
+      document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+      window.removeEventListener('blur', this.handleBlur);
+      document.removeEventListener('contextmenu', this.handleContextMenu);
+      document.removeEventListener('keydown', this.handleKeyDown);
+      if (document.fullscreenElement && this.wasInFullscreen) {
+        document.exitFullscreen();
+      }
+    },
+    methods: {
+      requestFullscreen() {
+        const container = this.$el.querySelector('.quiz-container');
+        if (container) {
+          if (container.requestFullscreen) {
+            container.requestFullscreen();
+          } else if (container.mozRequestFullscreen) {
+            container.mozRequestFullscreen();
+          } else if (container.webkitRequestFullscreen) {
+            container.webkitRequestFullscreen();
+          }
+          this.wasInFullscreen = true;
+        }
+      },
+      exitQuiz() {
+        // Confirm exit from fullscreen assessment
+        if (!confirm('Are you sure you want to exit the assessment? Your progress will be saved.')) {
+          return;
+        }
+        // Pause timer and exit
+        if (this.timerInterval) {
+          clearInterval(this.timerInterval);
+          this.timerInterval = null;
+        }
+        this.activeQuiz = null;
+        this.showQuizInstructions = false;
+        // Exit fullscreen if active
+        if (document.fullscreenElement) {
+          document.exitFullscreen();
+        }
+        this.$router.push('/student/dashboard');
+      }
     },
     startTimer() {
-      clearInterval(this.timerInterval);
+      // Clear any existing interval
+      if (this.timerInterval) {
+        clearInterval(this.timerInterval);
+      }
       this.timerInterval = setInterval(() => {
         if (this.quizSecondsLeft > 0) {
           this.quizSecondsLeft--;
+          // Check for focus loss / interrupted connection
+          if (!document.hasFocus()) {
+            this.showFocusWarning = true;
+            this.timerPausedWhileAway = true;
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+          }
         } else {
+          // Time's up - auto submit
           this.submitQuiz();
         }
       }, 1000);
@@ -1847,8 +1992,25 @@ export default {
       const secs = seconds % 60;
       return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
     },
+    // Handle visibility change (user tabs out, window minimized, etc.)
+    handleVisibilityChange() {
+      if (!document.hasFocus() && this.quizSecondsLeft > 0 && !this.isFullscreen) {
+        // User left the assessment - show warning and pause timer
+        this.timerWasPaused = true;
+        clearInterval(this.timerInterval);
+        this.timerInterval = null;
+        this.showFocusWarning = true;
+      } else if (document.hasFocus() && this.timerWasPaused && !this.isFullscreen) {
+        // User returned - resume timer
+        this.startTimer();
+        this.showFocusWarning = false;
+        this.timerWasPaused = false;
+      }
+    },
     selectOption(optIdx) {
+      // Save answer locally (autosave for progress preservation on reconnect)
       this.studentAnswers[this.currentQuestionIndex] = optIdx;
+      localStorage.setItem('autoquiz_student_answers', JSON.stringify(this.studentAnswers));
     },
     nextQuestion() {
       if (this.currentQuestionIndex < this.activeQuestions.length - 1) {
@@ -1861,49 +2023,67 @@ export default {
       }
     },
     async submitQuiz() {
-      clearInterval(this.timerInterval);
-      const quizSnapshot = this.activeQuiz;
-      const answersSnapshot = { ...this.studentAnswers };
-      const questionsSnapshot = [...(this.activeQuestions || [])];
+      // Check for unanswered questions
+      const unansweredCount = Object.values(this.studentAnswers).filter(
+        (ans) => ans === undefined || ans === null || ans === ''
+      ).length;
 
-      let savedStatus = 'Under Review';
-      let savedScore = null;
-      try {
-        const res = await apiFetch('/submissions', {
-          method: 'POST',
-          optionalAuth: true,
-          body: JSON.stringify({
-            assessmentId: quizSnapshot.id,
-            assessmentTitle: quizSnapshot.title,
-            courseCode: quizSnapshot.courseCode,
-            answers: answersSnapshot,
-            questions: questionsSnapshot,
-            totalMarks: quizSnapshot.totalMarks || questionsSnapshot.length
-          })
-        });
-        if (res?.submission) {
-          savedStatus = res.submission.status || 'Under Review';
-          savedScore = res.submission.score ?? null;
+      if (unansweredCount > 0) {
+        if (!confirm(`You have ${unansweredCount} unanswered question(s). Are you sure you want to submit the quiz?`)) {
+          return;
         }
-      } catch {
-        // Fallback to local state if unauthenticated
       }
 
-      alert('Quiz submitted successfully! Your attempt has been recorded with audit verification.');
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '-');
+      // Prevent duplicate submissions
+      if (this.isSubmitting) {
+        return;
+      }
+      this.isSubmitting = true;
 
-      // Add to attempt history
-      this.attemptHistory.unshift({
-        id: Date.now(),
-        quizTitle: quizSnapshot.title,
-        courseCode: quizSnapshot.courseCode,
-        submittedAt: `Today ${timeStr}`,
-        status: savedStatus,
-        score: savedScore,
-        resultId: null
-      });
+      if (confirm('Are you sure you want to submit the quiz?')) {
+        // Preserve answers in localStorage even after submission
+        localStorage.setItem('autoquiz_student_answers', JSON.stringify(this.studentAnswers));
+        clearInterval(this.timerInterval);
+        this.timerInterval = null;
+        const quizSnapshot = this.activeQuiz;
+        const answersSnapshot = { ...this.studentAnswers };
+        const questionsSnapshot = [...(this.activeQuestions || [])];
+
+        let savedStatus = 'Under Review';
+        let savedScore = null;
+        try {
+          const res = await apiFetch('/submissions', {
+            method: 'POST',
+            optionalAuth: true,
+            body: JSON.stringify({
+              assessmentId: quizSnapshot.id,
+              assessmentTitle: quizSnapshot.title,
+              courseCode: quizSnapshot.courseCode,
+              answers: answersSnapshot,
+              questions: questionsSnapshot,
+              totalMarks: quizSnapshot.totalMarks || questionsSnapshot.length
+            })
+          });
+          if (res?.submission) {
+            savedStatus = res.submission.status || 'Under Review';
+            savedScore = res.submission.score ?? null;
+          }
+        } catch {
+          // Fallback to local state if unauthenticated
+        }
+
+        this.showReceipt = true;
+        this.receiptData = {
+          timeSpent: this.formatTimeSpent(),
+          score: savedScore !== null ? savedScore : this.calculateScore(),
+          grade: this.determineGrade(),
+          feedback: this.generateFeedback(),
+          submittedAt: new Date().toISOString()
+        };
+        // Clear student answers after submission
+        this.studentAnswers = {};
+        localStorage.removeItem('autoquiz_student_answers');
+        this.isSubmitting = false;
 
       // Add audit log
       this.auditLogs.unshift({
@@ -1949,16 +2129,63 @@ export default {
           }))
         });
       }
-
-      this.activeQuiz = null;
-      this.currentTab = 'status';
-    },
+    }
+  },
     exitQuiz() {
       if (confirm('Are you sure you want to exit the quiz? Your progress will be lost.')) {
         clearInterval(this.timerInterval);
+        this.stopProctorListeners();
         this.activeQuiz = null;
       }
-    }
+    },
+    startProctorListeners() {
+      this.stopProctorListeners();
+      document.addEventListener('visibilitychange', this.onVisibilityChange);
+      window.addEventListener('blur', this.onWindowBlur);
+    },
+    stopProctorListeners() {
+      document.removeEventListener('visibilitychange', this.onVisibilityChange);
+      window.removeEventListener('blur', this.onWindowBlur);
+    },
+    onVisibilityChange() {
+      if (document.hidden && this.activeQuiz) {
+        this.handleProctorViolation('Tab switch or browser minimized (visibilitychange)');
+      }
+    },
+    onWindowBlur() {
+      if (this.activeQuiz) {
+        this.handleProctorViolation('Window focus lost (window.blur)');
+      }
+    },
+    handleProctorViolation(reason) {
+      if (!this.activeQuiz) return;
+      this.proctorWarnings += 1;
+      this.lastProctorWarningReason = reason;
+      if (Array.isArray(this.auditLogs)) {
+        this.auditLogs.unshift({
+          id: Date.now(),
+          icon: '⚠️',
+          timestamp: new Date().toLocaleTimeString(),
+          event: `Proctor Violation (${this.proctorWarnings}/3)`,
+          details: reason,
+          device: navigator.userAgent.slice(0, 40),
+          status: this.proctorWarnings > 3 ? 'Auto-Submitted' : 'Warning Issued'
+        });
+      }
+      if (this.proctorWarnings > 3) {
+        this.showProctorWarningModal = false;
+        this.stopProctorListeners();
+        if (typeof this.submitQuiz === 'function') {
+          this.submitQuiz();
+        } else {
+          this.activeQuiz = null;
+        }
+      } else {
+        this.showProctorWarningModal = true;
+      }
+    },
+  beforeUnmount() {
+    this.stopProctorListeners();
   },
   async mounted() {
     try {
@@ -2084,4 +2311,5 @@ export default {
     clearInterval(this.timerInterval);
   }
 }
+};
 </script>

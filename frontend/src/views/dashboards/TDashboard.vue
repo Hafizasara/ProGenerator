@@ -82,6 +82,17 @@
         </button>
 
         <button
+          @click="activeTab = 'modules'"
+          :class="activeTab === 'modules' ? 'bg-indigo-500/10 text-indigo-400 font-semibold border-l-2 border-indigo-500' : 'text-slate-400 hover:text-white hover:bg-slate-800/60 font-medium'"
+          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm transition-colors text-left"
+        >
+          <div class="flex items-center gap-3 truncate">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            <span class="truncate">Module Management</span>
+          </div>
+        </button>
+
+        <button
           @click="activeTab = 'students'"
           :class="activeTab === 'students' ? 'bg-indigo-500/10 text-indigo-400 font-semibold border-l-2 border-indigo-500' : 'text-slate-400 hover:text-white hover:bg-slate-800/60 font-medium'"
           class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm transition-colors text-left"
@@ -641,6 +652,89 @@
                   accent="indigo"
                 />
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 9: MODULE MANAGEMENT -->
+        <div v-if="activeTab === 'modules'" class="space-y-6">
+          <!-- Module Actions -->
+          <div class="flex flex-col sm:flex-row gap-3 mb-6">
+            <button
+              type="button"
+              @click="openCreateModuleModal"
+              class="flex-1 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-lg shadow-2xs transition-colors"
+            >
+              Create New Module
+            </button>
+            <button
+              type="button"
+              @click="openEditModuleModal"
+              class="px-4 py-2.5 bg-white hover:bg-slate-50 text-indigo-600 font-bold text-xs rounded-lg border border-indigo-300 shadow-2xs transition-colors"
+              :disabled="!selectedModule"
+            >
+              Edit Module
+            </button>
+            <button
+              type="button"
+              @click="archiveModule"
+              class="px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs rounded-lg border border-amber-200 shadow-2xs transition-colors"
+              :disabled="!selectedModule"
+            >
+              Archive
+            </button>
+          </div>
+
+          <!-- Modules Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div
+              v-for="module in courseModules"
+              :key="module.id"
+              class="bg-white border border-slate-200 rounded-xl p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer"
+            >
+              <div class="flex items-start justify-between">
+                <div>
+                  <h3 class="text-base font-semibold text-[#0F172A]">{{ module.name }}</h3>
+                  <p class="text-xs text-slate-500">{{ module.description }}</p>
+                </div>
+                <div class="text-sm text-slate-500">
+                  {{ module.order }} / {{ courseModules.length }}
+                </div>
+              </div>
+
+              <!-- Module Stats -->
+              <div class="mt-4 p-3 rounded-lg bg-indigo-50 border border-indigo-200/50 space-y-2">
+                <div class="flex justify-between text-xs">
+                  <span class="font-semibold text-slate-700">Enrolled Students</span>
+                  <span class="font-bold text-indigo-700">{{ module.studentCount }}</span>
+                </div>
+                <div class="flex justify-between text-xs">
+                  <span class="font-semibold text-slate-700">Assessments</span>
+                  <span class="font-bold text-indigo-700">{{ module.assessmentCount }}</span>
+                </div>
+                <div class="flex justify-between text-xs">
+                  <span class="font-semibold text-slate-700">Completion</span>
+                  <span class="font-bold text-indigo-700">{{ module.completionRate }}%</span>
+                </div>
+              </div>
+
+              <button
+                @click="openModuleDetail(module)"
+                class="mt-4 pt-3 border-t border-indigo-100 text-xs font-medium text-indigo-600 hover:underline">
+                View Details
+              </button>
+            </div>
+
+            <!-- Empty State When No Modules -->
+            <div v-if="courseModules.length === 0" class="col-span-full bg-white border border-slate-200 rounded-xl p-8 text-center">
+              <svg class="w-12 h-12 mx-auto mb-3 text-slate-300" fill="none" stroke="currentColor">
+                <path d="M12 6v6l4 2" stroke-width="2" stroke-linecap="round" />
+                <path d="M12 18v6l4 -2" stroke-width="2" stroke-linecap="round" />
+                <path d="m9 12-3 3L12 15l3-3" stroke-width="2" stroke-linecap="round" />
+                <path d="m15 12-3 3L12 15l3-3" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <p class="text-slate-500">No modules created yet</p>
+              <p class="text-xs text-slate-400 mt-1">Click "Create New Module" to add your first module.</p>
             </div>
           </div>
         </div>
@@ -6282,6 +6376,7 @@ export default {
   data() {
     return {
       activeTab: 'dashboard',
+      courseModules: [],
       itemAnalysisScores: [
         { label: 'Processes', value: 91, sub: 'Q1-Q5' },
         { label: 'Threading', value: 84, sub: 'Q6-Q10' },
